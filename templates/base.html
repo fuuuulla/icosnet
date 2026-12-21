@@ -1,0 +1,28 @@
+{% load tailwind_cli %}
+<!DOCTYPE html>
+<html lang="fr" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}ICOSNET Pilotage{% endblock %}</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+  {% tailwind_css %}
+</head>
+<body class="min-h-screen flex flex-col bg-paper font-sans text-ink antialiased">
+
+  {% include "partials/navbar.html" %}
+  {% include "partials/messages.html" %}
+
+  <main class="flex-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% include "partials/footer.html" %}
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

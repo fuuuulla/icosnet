@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}Suivi des stages · ICOSNET{% endblock %}
+
+{% block content %}
+
+<style>
+  .draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.6s ease-out .3s forwards; }
+  .pop { opacity: 0; animation: pop .5s ease-out forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes pop { to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .draw { animation: none; stroke-dashoffset: 0; }
+    .pop { animation: none; opacity: 1; }
+  }
+</style>
+
+<!-- Présentation -->
+<section class="bg-brand text-white">
+  <div class="mx-auto max-w-6xl px-4 pb-8 pt-12 sm:px-6 sm:pt-20">
+
+    <h1 class="max-w-3xl font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl">
+      Chaque stage laisse une trace, de la candidature jusqu'à l'attestation.
+    </h1>
+    <p class="mt-6 max-w-2xl text-lg leading-relaxed text-white/85">
+      Pour les stagiaires et les équipes d'ICOSNET, opérateur algérien depuis 1999 :
+      les demandes, les affectations, le suivi du travail et les attestations se retrouvent au même endroit.
+    </p>
+
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a href="#" class="rounded-md bg-white px-5 py-3 font-semibold text-brand transition hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+        Déposer une demande de stage
+      </a>
+      <a href="#" class="rounded-md border border-white/60 px-5 py-3 font-semibold text-white transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+        Vérifier une attestation
+      </a>
+    </div>
+
+    <!-- Le parcours d'un stage, tracé comme un graphe Git -->
+    <div class="mt-14 overflow-x-auto pb-4">
+      <svg class="w-full min-w-[720px]" viewBox="0 0 1000 240" role="img"
+           aria-label="Trois candidatures se rejoignent à l'affectation, puis le travail avance commit après commit jusqu'à l'attestation.">
+
+        <g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round">
+          <path class="draw" pathLength="1" stroke-opacity=".7" d="M60 40 H190 C275 40 285 110 360 110"/>
+          <path class="draw" pathLength="1" stroke-opacity=".7" d="M60 180 H190 C275 180 285 110 360 110"/>
+          <path class="draw" pathLength="1" d="M60 110 H930"/>
+        </g>
+
+        <!-- Les trois candidatures -->
+        <g class="pop" fill="#fff" style="animation-delay:.2s">
+          <circle cx="60" cy="40" r="7"/>
+          <circle cx="60" cy="110" r="7"/>
+          <circle cx="60" cy="180" r="7"/>
+        </g>
+
+        <!-- L'affectation -->
+        <g class="pop" style="animation-delay:1s">
+          <circle cx="360" cy="110" r="12" fill="#fff"/>
+          <circle cx="360" cy="110" r="5" fill="#0048FF"/>
+        </g>
+
+        <!-- Les commits du stage -->
+        <g class="pop" fill="#fff" style="animation-delay:1.4s">
+          <circle cx="440" cy="110" r="4.5"/><circle cx="490" cy="110" r="4.5"/>
+          <circle cx="535" cy="110" r="4.5"/><circle cx="600" cy="110" r="4.5"/>
+          <circle cx="660" cy="110" r="4.5"/><circle cx="700" cy="110" r="4.5"/>
+          <circle cx="760" cy="110" r="4.5"/><circle cx="815" cy="110" r="4.5"/>
+          <circle cx="860" cy="110" r="4.5"/>
+        </g>
+
+        <!-- L'attestation -->
+        <g class="pop" style="animation-delay:1.9s">
+          <circle cx="930" cy="110" r="15" fill="#E8A317" stroke="#fff" stroke-width="3"/>
+        </g>
+
+        <g fill="#fff" font-family="Public Sans, sans-serif" font-size="16" font-weight="500">
+          <text x="60" y="228">Demandes déposées</text>
+          <text x="360" y="228" text-anchor="middle">Projet attribué</text>
+          <text x="640" y="228" text-anchor="middle">Travail suivi</text>
+          <text x="930" y="228" text-anchor="end">Attestation délivrée</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- Les rôles -->
+<section class="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+  <h2 class="font-display text-2xl font-bold sm:text-3xl">Votre rôle dans l'application</h2>
+
+  <div role="tablist" class="mt-6 flex flex-wrap gap-2">
+    <button role="tab" type="button" data-tab="candidat" aria-selected="true"
+            class="rounded-md border border-line bg-white px-4 py-2 text-sm font-semibold text-ink aria-selected:border-ink aria-selected:bg-ink aria-selected:text-white">Candidat</button>
+    <button role="tab" type="button" data-tab="encadrant" aria-selected="false"
+            class="rounded-md border border-line bg-white px-4 py-2 text-sm font-semibold text-ink aria-selected:border-ink aria-selected:bg-ink aria-selected:text-white">Encadrant</button>
+    <button role="tab" type="button" data-tab="rh" aria-selected="false"
+            class="rounded-md border border-line bg-white px-4 py-2 text-sm font-semibold text-ink aria-selected:border-ink aria-selected:bg-ink aria-selected:text-white">Équipe RH</button>
+  </div>
+
+  <div role="tabpanel" id="panel-candidat" class="mt-8 grid gap-8 md:grid-cols-2">
+    <p class="font-display text-2xl font-bold leading-snug sm:text-3xl">Vous postulez en ligne, sans créer de compte.</p>
+    <ul class="divide-y divide-line border-y border-line text-muted">
+      <li class="py-4">Remplissez le formulaire de demande et joignez votre CV.</li>
+      <li class="py-4">Classez les projets qui vous intéressent par ordre de préférence.</li>
+      <li class="py-4">Si votre candidature est retenue, vous recevez vos accès par e-mail.</li>
+    </ul>
+  </div>
+
+  <div role="tabpanel" id="panel-encadrant" class="mt-8 hidden gap-8 md:grid-cols-2">
+    <p class="font-display text-2xl font-bold leading-snug sm:text-3xl">Vous guidez le stagiaire et vous voyez son travail avancer.</p>
+    <ul class="divide-y divide-line border-y border-line text-muted">
+      <li class="py-4">Proposez vos projets et indiquez combien de stagiaires vous pouvez accueillir.</li>
+      <li class="py-4">Confiez des tâches et relisez les livrables.</li>
+      <li class="py-4">Suivez les commits du dépôt Git, puis rédigez l'évaluation finale.</li>
+    </ul>
+  </div>
+
+  <div role="tabpanel" id="panel-rh" class="mt-8 hidden gap-8 md:grid-cols-2">
+    <p class="font-display text-2xl font-bold leading-snug sm:text-3xl">Vous pilotez chaque session de stage, du début à la fin.</p>
+    <ul class="divide-y divide-line border-y border-line text-muted">
+      <li class="py-4">Ouvrez une session de stage et examinez les demandes reçues.</li>
+      <li class="py-4">Lancez l'affectation et validez son résultat.</li>
+      <li class="py-4">Créez les comptes et délivrez les attestations.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- Vérification d'attestation -->
+<section class="border-t border-line bg-white">
+  <div class="mx-auto grid max-w-6xl items-center gap-8 px-4 py-14 sm:px-6 md:grid-cols-2">
+
+    <div class="flex items-center gap-5">
+      <svg class="h-16 w-16 shrink-0" viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="30" fill="#E8A317"/>
+        <circle cx="32" cy="32" r="24" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="3 3"/>
+        <path d="M21 33l8 8 15-17" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div>
+        <h2 class="font-display text-2xl font-bold">Une attestation entre vos mains ?</h2>
+        <p class="mt-1 text-muted">Saisissez son numéro, ou scannez son QR code, pour savoir si elle est authentique.</p>
+      </div>
+    </div>
+
+    <form action="#" method="get" class="flex w-full gap-2 md:justify-end">
+      <label for="numero" class="sr-only">Numéro de l'attestation</label>
+      <input id="numero" name="numero" type="text" placeholder="Numéro de l'attestation"
+             class="w-full max-w-sm rounded-md border border-line bg-paper px-4 py-3 text-ink placeholder:text-muted focus:border-brand focus:outline-2 focus:outline-brand">
+      <button type="submit"
+              class="rounded-md bg-brand px-5 py-3 font-semibold text-white transition hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+        Vérifier
+      </button>
+    </form>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    var tabs = document.querySelectorAll('[role="tab"]');
+    var panels = document.querySelectorAll('[role="tabpanel"]');
+    tabs.forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        tabs.forEach(function (t) { t.setAttribute("aria-selected", "false"); });
+        panels.forEach(function (p) { p.classList.add("hidden"); p.classList.remove("grid"); });
+        tab.setAttribute("aria-selected", "true");
+        var panel = document.getElementById("panel-" + tab.dataset.tab);
+        panel.classList.remove("hidden");
+        panel.classList.add("grid");
+      });
+    });
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+/* Dossiers où Tailwind cherche les classes utilisées */
+@source "../../templates";
+@source "../../core";
+@source "../../accounts";
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --color-paper: #F5F7FB;
+  --color-ink: #0A1633;
+  --color-muted: #51607A;
+  --color-line: #D9E0EE;
+  --color-brand: #0048FF;
+  --color-brand-dark: #0036C7;
+  --color-brand-soft: #E5ECFF;
+  --color-sceau: #E8A317;
+  --color-sceau-soft: #FDF3DC;
+}

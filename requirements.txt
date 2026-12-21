@@ -1,0 +1,12 @@
+﻿asgiref==3.14.0
+click==8.5.1
+Django==6.1.4
+django-click==2.5.0
+django-filter==26.2
+django-tailwind-cli==4.11.0
+psycopg==3.3.10
+psycopg-binary==3.3.10
+python-dotenv==1.2.4
+semver==3.2.2
+sqlparse==0.6.1
+tzdata==2026.6

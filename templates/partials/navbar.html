@@ -1,0 +1,40 @@
+{% load static %}
+<header class="sticky top-0 z-40 bg-brand text-white">
+  <nav class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+
+    <a href="/" class="flex items-center gap-3">
+      <img src="{% static 'img/icosnet-logo-blanc.png' %}" alt="ICOSNET" class="h-7 w-auto">
+      <span class="hidden border-l border-white/30 pl-3 font-display text-base font-medium text-white/80 sm:inline">Pilotage</span>
+    </a>
+
+    <div class="hidden items-center gap-1 text-sm font-medium md:flex">
+      <a href="/" class="rounded-md px-3 py-2 hover:bg-white/10 {% if request.path == '/' %}bg-white/15{% endif %}">Accueil</a>
+      <a href="#" class="rounded-md px-3 py-2 hover:bg-white/10">Vérifier une attestation</a>
+      <a href="#" class="ml-3 rounded-md bg-white px-4 py-2 font-semibold text-brand transition hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Se connecter</a>
+    </div>
+
+    <button id="menu-btn" type="button" aria-label="Ouvrir le menu" aria-expanded="false"
+            class="inline-flex items-center justify-center rounded-md p-2 hover:bg-white/10 md:hidden">
+      <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+      </svg>
+    </button>
+  </nav>
+
+  <div id="mobile-menu" class="hidden space-y-1 border-t border-white/20 px-4 py-3 text-sm font-medium md:hidden">
+    <a href="/" class="block rounded-md px-3 py-2 hover:bg-white/10">Accueil</a>
+    <a href="#" class="block rounded-md px-3 py-2 hover:bg-white/10">Vérifier une attestation</a>
+    <a href="#" class="block rounded-md bg-white px-3 py-2 text-center font-semibold text-brand">Se connecter</a>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById("menu-btn");
+      var menu = document.getElementById("mobile-menu");
+      btn.addEventListener("click", function () {
+        var open = menu.classList.toggle("hidden") === false;
+        btn.setAttribute("aria-expanded", open);
+      });
+    })();
+  </script>
+</header>
