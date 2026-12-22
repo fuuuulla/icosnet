@@ -1,0 +1,21 @@
+# Environnement virtuel
+.venv/
+
+# Données sensibles
+.env
+
+# Python
+__pycache__/
+*.pyc
+
+# Fichiers envoyés par les utilisateurs (CV, livrables, attestations)
+media/
+
+# Fichiers collectés par collectstatic
+staticfiles/
+
+# VS Code
+.vscode/
+
+.django_tailwind_cli/
+static/css/tailwind.css

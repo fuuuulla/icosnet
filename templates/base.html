@@ -14,15 +14,13 @@
 </head>
 <body class="min-h-screen flex flex-col bg-paper font-sans text-ink antialiased">
 
-  {% include "partials/navbar.html" %}
-  {% include "partials/messages.html" %}
+  {% block navbar %}{% include "partials/navbar.html" %}{% endblock %}
+  {% block messages %}{% include "partials/messages.html" %}{% endblock %}
 
   <main class="flex-1">
     {% block content %}{% endblock %}
   </main>
 
-  {% include "partials/footer.html" %}
-
-  {% block extra_js %}{% endblock %}
+  {% block footer %}{% include "partials/footer.html" %}{% endblock %}
 </body>
 </html>

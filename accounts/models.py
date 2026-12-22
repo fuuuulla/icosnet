@@ -60,7 +60,7 @@ class Utilisateur(AbstractUser):
 
 
 class Encadrant(models.Model):
-    """Profil complémentaire de l'utilisateur ayant le rôle Encadrant."""
+    """Profil de l'utilisateur ayant le rôle Encadrant."""
 
     utilisateur = models.OneToOneField(
         settings.AUTH_USER_MODEL,
@@ -75,3 +75,15 @@ class Encadrant(models.Model):
         return f"Encadrant : {self.utilisateur.nom_complet}"
 
 
+class Stagiaire(models.Model):
+    """Profil du stagiaire. Le diagramme ne lui donne aucun attribut propre :
+    les informations académiques sont dans DemandeStage."""
+
+    utilisateur = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="profil_stagiaire",
+    )
+
+    def __str__(self):
+        return f"Stagiaire : {self.utilisateur.nom_complet}"

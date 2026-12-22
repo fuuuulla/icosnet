@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Connexion · ICOSNET Pilotage{% endblock %}
+{% block navbar %}{% endblock %}
+{% block messages %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<style>
+  .draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.4s ease-out .3s forwards; }
+  .pop { opacity: 0; animation: pop .5s ease-out forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes pop { to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .draw { animation: none; stroke-dashoffset: 0; }
+    .pop { animation: none; opacity: 1; }
+  }
+</style>
+
+<div class="grid min-h-screen lg:grid-cols-[1.05fr_1fr]">
+
+  <!-- Côté marque -->
+  <aside class="flex flex-col bg-brand px-6 py-6 text-white lg:p-12">
+    <a href="/" aria-label="Retour à l'accueil">
+      <img src="{% static 'img/icosnet-logo-blanc.png' %}" alt="ICOSNET" class="h-8 w-auto">
+    </a>
+
+    <div class="hidden flex-1 flex-col justify-center lg:flex">
+      <h1 class="max-w-md font-display text-4xl font-bold leading-[1.1] tracking-tight">
+        Reprenez le fil de votre stage.
+      </h1>
+      <p class="mt-4 max-w-md text-lg leading-relaxed text-white/85">
+        Une seule porte d'entrée. Selon votre rôle, vous arrivez directement sur votre espace.
+      </p>
+
+      <svg class="mt-8 w-full max-w-xs" viewBox="0 0 400 450" role="img"
+           aria-label="Trois parcours, stagiaire, encadrant et RH, convergent vers un seul accès à votre espace.">
+        <g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round">
+          <path class="draw" pathLength="1" stroke-opacity=".7" d="M60 50 C60 170 200 150 200 300"/>
+          <path class="draw" pathLength="1" stroke-opacity=".7" d="M340 50 C340 170 200 150 200 300"/>
+          <path class="draw" pathLength="1" d="M200 50 V385"/>
+        </g>
+
+        <g class="pop" fill="#fff" style="animation-delay:.2s">
+          <circle cx="60" cy="50" r="7"/><circle cx="200" cy="50" r="7"/><circle cx="340" cy="50" r="7"/>
+        </g>
+
+        <g class="pop" style="animation-delay:1.2s">
+          <circle cx="200" cy="300" r="12" fill="#fff"/>
+          <circle cx="200" cy="300" r="5" fill="#0048FF"/>
+        </g>
+
+        <g class="pop" style="animation-delay:1.6s">
+          <circle cx="200" cy="385" r="15" fill="#E8A317" stroke="#fff" stroke-width="3"/>
+        </g>
+
+        <g fill="#fff" font-family="Public Sans, sans-serif" font-size="16" font-weight="500">
+          <text x="60" y="28" text-anchor="middle">Stagiaire</text>
+          <text x="200" y="28" text-anchor="middle">Encadrant</text>
+          <text x="340" y="28" text-anchor="middle">RH / Admin</text>
+          <text x="200" y="432" text-anchor="middle">Votre espace</text>
+        </g>
+      </svg>
+    </div>
+
+    <p class="hidden text-sm text-white/70 lg:block">© 2026 ICOSNET. Projet de fin de formation, INSFP Rahmania.</p>
+  </aside>
+
+  <!-- Formulaire -->
+  <section class="flex items-center justify-center px-4 py-12 sm:px-6">
+    <div class="w-full max-w-sm">
+
+      <h2 class="font-display text-3xl font-bold">Se connecter</h2>
+      <p class="mt-2 text-muted">Saisissez l'adresse e-mail et le mot de passe de votre compte.</p>
+
+      {% include "partials/messages.html" %}
+
+      {% if form.errors %}
+      <div role="alert" class="mt-6 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+        {% if form.non_field_errors %}{{ form.non_field_errors|join:" " }}{% else %}Vérifiez les informations saisies.{% endif %}
+      </div>
+      {% endif %}
+
+      <form method="post" class="mt-8 space-y-5" novalidate>
+        {% csrf_token %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+        <div>
+          <label for="id_username" class="block text-sm font-semibold">Adresse e-mail</label>
+          <input id="id_username" name="username" type="email" autocomplete="email" required autofocus
+                 value="{{ form.username.value|default:'' }}" placeholder="prenom.nom@exemple.dz"
+                 class="mt-1.5 w-full rounded-md border border-line bg-white px-4 py-3 text-ink placeholder:text-slate-400 focus:border-brand focus:outline-2 focus:outline-brand">
+        </div>
+
+        <div>
+          <label for="id_password" class="block text-sm font-semibold">Mot de passe</label>
+          <div class="relative mt-1.5">
+            <input id="id_password" name="password" type="password" autocomplete="current-password" required
+                   class="w-full rounded-md border border-line bg-white px-4 py-3 pr-24 text-ink focus:border-brand focus:outline-2 focus:outline-brand">
+            <button id="toggle-pwd" type="button" aria-pressed="false"
+                    class="absolute inset-y-0 right-0 px-4 text-sm font-semibold text-brand hover:text-brand-dark">Afficher</button>
+          </div>
+        </div>
+
+        <button type="submit"
+                class="w-full rounded-md bg-brand px-5 py-3 font-semibold text-white transition hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+          Se connecter
+        </button>
+      </form>
+
+      <div class="mt-8 space-y-2 border-t border-line pt-6 text-sm text-muted">
+        <p>Mot de passe oublié ? Contactez l'équipe RH, qui gère les comptes.</p>
+        <p>Vous cherchez un stage ? <a href="#" class="font-semibold text-brand hover:text-brand-dark">Déposez une demande</a>.</p>
+        <p><a href="/" class="font-semibold text-brand hover:text-brand-dark">Retour à l'accueil</a></p>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    var btn = document.getElementById("toggle-pwd");
+    var input = document.getElementById("id_password");
+    btn.addEventListener("click", function () {
+      var show = input.type === "password";
+      input.type = show ? "text" : "password";
+      btn.textContent = show ? "Masquer" : "Afficher";
+      btn.setAttribute("aria-pressed", show);
+    });
+  })();
+</script>
+{% endblock %}
