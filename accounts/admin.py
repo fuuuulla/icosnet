@@ -23,11 +23,20 @@ class UtilisateurAdmin(UserAdmin):
         ("Permissions", {"fields": ("is_staff", "is_superuser", "groups", "user_permissions")}),
     )
     add_fieldsets = (
-        (None, {
-            "classes": ("wide",),
-            "fields": ("email", "nom", "prenom", "role", "statut_compte", "password1", "password2"),
-        }),
-    )
+    (None, {
+        "classes": ("wide",),
+        "fields": (
+            "email",
+            "nom",
+            "prenom",
+            "role",
+            "statut_compte",
+            "doit_changer_mot_de_passe",
+            "password1",
+            "password2",
+        ),
+    }),
+)
 
 @admin.register(Stagiaire)
 class StagiaireAdmin(admin.ModelAdmin):

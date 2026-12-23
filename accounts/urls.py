@@ -8,4 +8,5 @@ app_name = "accounts" # permet d'utiliser {% url 'accounts:login' %} dans les te
 urlpatterns = [
     path("connexion/", views.ConnexionView.as_view(), name="login"),
     path("deconnexion/", LogoutView.as_view(), name="logout"),
+    path("mot-de-passe/", views.ChangementMotDePasseView.as_view(), name="password_change"),
 ]

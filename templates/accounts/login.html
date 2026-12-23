@@ -82,6 +82,12 @@
       </div>
       {% endif %}
 
+      {% if bloque %}
+      <div role="alert" class="mt-6 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        Trop de tentatives échouées. Réessayez dans <strong id="compte-a-rebours">{{ bloque }}</strong> secondes.
+      </div>
+      {% endif %}
+
       <form method="post" class="mt-8 space-y-5" novalidate>
         {% csrf_token %}
         {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
@@ -105,8 +111,8 @@
           </div>
         </div>
 
-        <button type="submit"
-                class="w-full rounded-md bg-brand px-5 py-3 font-semibold text-white transition hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+        <button id="btn-connexion" type="submit" {% if bloque %}disabled{% endif %}
+                class="w-full rounded-md bg-brand px-5 py-3 font-semibold text-white transition hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
           Se connecter
         </button>
       </form>
@@ -133,5 +139,28 @@
       btn.setAttribute("aria-pressed", show);
     });
   })();
+</script>
+<script>
+(function () {
+    var compteur = document.getElementById("compte-a-rebours");
+
+    if (!compteur) return;
+
+    var restant = parseInt(compteur.textContent, 10);
+    var bouton = document.getElementById("btn-connexion");
+
+    var minuteur = setInterval(function () {
+        restant -= 1;
+
+        if (restant <= 0) {
+            clearInterval(minuteur);
+            compteur.closest("[role=alert]").remove();
+            bouton.disabled = false;
+            return;
+        }
+
+        compteur.textContent = restant;
+    }, 1000);
+})();
 </script>
 {% endblock %}

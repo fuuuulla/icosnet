@@ -11,7 +11,13 @@ from .models import Utilisateur
 class UtilisateurCreationForm(UserCreationForm):
     class Meta:
         model = Utilisateur
-        fields = ("email", "nom", "prenom", "role")
+        fields = (
+            "email",
+            "nom",
+            "prenom",
+            "role",
+            "doit_changer_mot_de_passe",
+        )
 
 # pour modifier un utilisateur existant
 class UtilisateurChangeForm(UserChangeForm):
