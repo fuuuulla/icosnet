@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 
 from .forms import UtilisateurChangeForm, UtilisateurCreationForm
-from .models import Encadrant, Utilisateur
+from .models import Encadrant, Stagiaire, Utilisateur
 
 
 @admin.register(Utilisateur)
@@ -28,6 +28,10 @@ class UtilisateurAdmin(UserAdmin):
             "fields": ("email", "nom", "prenom", "role", "statut_compte", "password1", "password2"),
         }),
     )
+
+@admin.register(Stagiaire)
+class StagiaireAdmin(admin.ModelAdmin):
+    list_display = ("utilisateur",)
 
 
 admin.site.register(Encadrant)

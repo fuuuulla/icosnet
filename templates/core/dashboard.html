@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}{{ titre }} · ICOSNET{% endblock %}
+
+{% block content %}
+<section class="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+  <p class="text-sm font-semibold text-brand">Bonjour {{ user.prenom }}</p>
+  <h1 class="mt-1 font-display text-3xl font-bold">{{ titre }}</h1>
+  <p class="mt-3 max-w-xl text-muted">
+    Vous êtes connecté. Les fonctions de cet espace seront ajoutées au fur et à mesure.
+  </p>
+</section>
+{% endblock %}

@@ -10,7 +10,15 @@
     <div class="hidden items-center gap-1 text-sm font-medium md:flex">
       <a href="/" class="rounded-md px-3 py-2 hover:bg-white/10 {% if request.path == '/' %}bg-white/15{% endif %}">Accueil</a>
       <a href="#" class="rounded-md px-3 py-2 hover:bg-white/10">Vérifier une attestation</a>
-      <a href="{% url 'accounts:login' %}" class="ml-3 rounded-md bg-white px-4 py-2 font-semibold text-brand transition hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Se connecter</a>
+      {% if user.is_authenticated %}
+  <a href="{% url 'core:aiguillage' %}" class="ml-3 rounded-md bg-white px-4 py-2 font-semibold text-brand transition hover:bg-brand-soft">Mon espace</a>
+  <form method="post" action="{% url 'accounts:logout' %}" class="ml-1">
+    {% csrf_token %}
+    <button type="submit" class="rounded-md px-3 py-2 hover:bg-white/10">Se déconnecter</button>
+  </form>
+{% else %}
+  <a href="{% url 'accounts:login' %}" class="ml-3 rounded-md bg-white px-4 py-2 font-semibold text-brand transition hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Se connecter</a>
+{% endif %}
     </div>
 
     <button id="menu-btn" type="button" aria-label="Ouvrir le menu" aria-expanded="false"
@@ -24,7 +32,15 @@
   <div id="mobile-menu" class="hidden space-y-1 border-t border-white/20 px-4 py-3 text-sm font-medium md:hidden">
     <a href="/" class="block rounded-md px-3 py-2 hover:bg-white/10">Accueil</a>
     <a href="#" class="block rounded-md px-3 py-2 hover:bg-white/10">Vérifier une attestation</a>
-    <a href="{% url 'accounts:login' %}" class="block rounded-md bg-white px-3 py-2 text-center font-semibold text-brand">Se connecter</a>
+    {% if user.is_authenticated %}
+  <a href="{% url 'core:aiguillage' %}" class="block rounded-md bg-white px-3 py-2 text-center font-semibold text-brand">Mon espace</a>
+  <form method="post" action="{% url 'accounts:logout' %}">
+    {% csrf_token %}
+    <button type="submit" class="block w-full rounded-md px-3 py-2 text-left hover:bg-white/10">Se déconnecter</button>
+  </form>
+{% else %}
+  <a href="{% url 'accounts:login' %}" class="block rounded-md bg-white px-3 py-2 text-center font-semibold text-brand">Se connecter</a>
+{% endif %}
   </div>
 
   <script>

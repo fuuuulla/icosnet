@@ -147,3 +147,13 @@ MAILERS = {
 }
 
 TAILWIND_CLI_SRC_CSS = BASE_DIR / "static" / "css" / "source.css"
+
+# Permet au formulaire de vérifier le statut du compte et d'afficher un message précis.
+AUTHENTICATION_BACKENDS = [
+    "django.contrib.auth.backends.AllowAllUsersModelBackend"
+]
+
+LOGIN_URL = "accounts:login"
+# Définit la destination après connexion.
+LOGIN_REDIRECT_URL = "core:aiguillage"
+LOGOUT_REDIRECT_URL = "core:home"

@@ -1,9 +1,11 @@
+from django.contrib.auth.views import LogoutView
 from django.urls import path
-from django.views.generic import TemplateView
 
-app_name = "accounts"
+from . import views
+
+app_name = "accounts" # permet d'utiliser {% url 'accounts:login' %} dans les templates.
 
 urlpatterns = [
-    # Provisoire : sera remplacée par la vraie vue de connexion (étape 10)
-    path("connexion/", TemplateView.as_view(template_name="accounts/login.html"), name="login"),
+    path("connexion/", views.ConnexionView.as_view(), name="login"),
+    path("deconnexion/", LogoutView.as_view(), name="logout"),
 ]

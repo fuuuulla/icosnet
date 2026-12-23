@@ -88,7 +88,8 @@
 
         <div>
           <label for="id_username" class="block text-sm font-semibold">Adresse e-mail</label>
-          <input id="id_username" name="username" type="email" autocomplete="email" required autofocus
+          <input id="id_username" name="username" type="email"
+       autocomplete="off" required autofocus
                  value="{{ form.username.value|default:'' }}" placeholder="prenom.nom@exemple.dz"
                  class="mt-1.5 w-full rounded-md border border-line bg-white px-4 py-3 text-ink placeholder:text-slate-400 focus:border-brand focus:outline-2 focus:outline-brand">
         </div>
@@ -96,7 +97,8 @@
         <div>
           <label for="id_password" class="block text-sm font-semibold">Mot de passe</label>
           <div class="relative mt-1.5">
-            <input id="id_password" name="password" type="password" autocomplete="current-password" required
+            <input id="id_password" name="password" type="password"
+       autocomplete="new-password" required
                    class="w-full rounded-md border border-line bg-white px-4 py-3 pr-24 text-ink focus:border-brand focus:outline-2 focus:outline-brand">
             <button id="toggle-pwd" type="button" aria-pressed="false"
                     class="absolute inset-y-0 right-0 px-4 text-sm font-semibold text-brand hover:text-brand-dark">Afficher</button>
