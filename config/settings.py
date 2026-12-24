@@ -158,3 +158,8 @@ LOGIN_URL = "accounts:login"
 # Définit la destination après connexion.
 LOGIN_REDIRECT_URL = "core:aiguillage"
 LOGOUT_REDIRECT_URL = "core:home"
+
+# Réinitialisation du mot de passe
+PASSWORD_RESET_TIMEOUT = 3600  # validité du lien : 1 heure
+DEFAULT_FROM_EMAIL = "ICOSNET Pilotage <no-reply@icosnet.local>"
+SITE_URL = "http://127.0.0.1:8000"

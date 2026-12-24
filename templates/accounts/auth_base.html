@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block navbar %}{% endblock %}
+{% block messages %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-brand px-4 py-8 sm:px-6">
+  <div class="mx-auto max-w-md">
+    <a href="{% url 'accounts:login' %}" aria-label="ICOSNET, retour à la connexion">
+      <img src="{% static 'img/icosnet-logo-blanc.png' %}" alt="ICOSNET" class="h-8 w-auto">
+    </a>
+    <div class="mt-12 rounded-2xl bg-white p-6 text-ink shadow-xl sm:p-8">
+      {% block carte %}{% endblock %}
+    </div>
+  </div>
+</div>
+{% endblock %}

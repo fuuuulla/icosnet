@@ -1,7 +1,12 @@
 from django.core.exceptions import NON_FIELD_ERRORS
 # pour afficher msg de secces apres le changement de mot de passe
 from django.contrib import messages
-from django.contrib.auth.views import LoginView, PasswordChangeView
+from django.contrib.auth.views import (
+    LoginView,
+    PasswordChangeView,
+    PasswordResetConfirmView,
+    PasswordResetView,
+)
 from django.urls import reverse_lazy
 
 from . import securite
@@ -47,4 +52,22 @@ class ChangementMotDePasseView(PasswordChangeView):
         utilisateur.doit_changer_mot_de_passe = False
         utilisateur.save(update_fields=["doit_changer_mot_de_passe"])
         messages.success(self.request, "Votre mot de passe a été modifié.")
+        return response
+    
+class MotDePasseOublieView(PasswordResetView):
+    template_name = "accounts/password_reset_form.html"
+    email_template_name = "accounts/emails/password_reset_email.txt"
+    subject_template_name = "accounts/emails/password_reset_subject.txt"
+    success_url = reverse_lazy("accounts:password_reset_done")
+
+
+class NouveauMotDePasseView(PasswordResetConfirmView):
+    template_name = "accounts/password_reset_confirm.html"
+    success_url = reverse_lazy("accounts:password_reset_complete")
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        # La personne vient de choisir elle-même son mot de passe : plus de changement forcé
+        self.user.doit_changer_mot_de_passe = False
+        self.user.save(update_fields=["doit_changer_mot_de_passe"])
         return response

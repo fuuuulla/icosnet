@@ -1,0 +1,106 @@
+{% extends "rh/base_rh.html" %}
+
+{% block title %}Utilisateurs · ICOSNET{% endblock %}
+
+{% block rh_content %}
+<header class="flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h1 class="font-display text-4xl font-bold tracking-tight">Utilisateurs</h1>
+    <p class="mt-2 text-muted">{{ nb_actifs }} compte{{ nb_actifs|pluralize }} actif{{ nb_actifs|pluralize }} sur {{ total }}.</p>
+  </div>
+  <a href="{% url 'accounts:rh_creer' %}"
+     class="inline-flex items-center gap-2 rounded-md bg-ink px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-dark">
+    <span aria-hidden="true" class="text-lg leading-none">+</span> Créer un compte
+  </a>
+</header>
+
+<nav aria-label="Filtrer par statut" class="mt-8 flex gap-6 overflow-x-auto border-b border-line">
+  {% for o in onglets %}
+  <a href="{{ o.url }}" {% if o.actif %}aria-current="page"{% endif %}
+     class="-mb-px whitespace-nowrap border-b-2 pb-3 text-sm font-semibold {% if o.actif %}border-brand text-ink{% else %}border-transparent text-muted hover:text-ink{% endif %}">
+    {{ o.libelle }} <span class="ml-1 font-normal tabular-nums text-muted">{{ o.nombre }}</span>
+  </a>
+  {% endfor %}
+</nav>
+
+<form method="get" class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
+  {% if statut %}<input type="hidden" name="statut" value="{{ statut }}">{% endif %}
+
+  <label for="q" class="sr-only">Rechercher</label>
+  <input id="q" name="q" type="search" value="{{ q }}" placeholder="Rechercher un nom ou une adresse"
+         class="w-full max-w-xs border-b border-line bg-transparent py-2 text-sm placeholder:text-muted focus:border-brand focus:outline-none">
+
+  <label for="role" class="sr-only">Rôle</label>
+  <select id="role" name="role" onchange="this.form.submit()"
+          class="bg-transparent py-2 text-sm font-semibold focus:outline-2 focus:outline-brand">
+    <option value="">Tous les rôles</option>
+    {% for val, lib in roles %}<option value="{{ val }}" {% if val == role %}selected{% endif %}>{{ lib }}</option>{% endfor %}
+  </select>
+
+  <button type="submit" class="text-sm font-semibold text-brand hover:text-brand-dark">Rechercher</button>
+</form>
+
+<ul class="mt-4 divide-y divide-line border-y border-line">
+  {% for u in utilisateurs %}
+  <li class="grid items-center gap-x-6 gap-y-2 py-4 sm:grid-cols-[minmax(0,1fr)_10rem_9rem_5.5rem]">
+
+    <div class="flex min-w-0 items-center gap-4">
+      <span aria-hidden="true" class="h-10 w-1 shrink-0 rounded-full {% if u.role == 'RH_ADMIN' %}bg-ink{% elif u.role == 'ENCADRANT' %}bg-brand{% else %}bg-brand/40{% endif %}"></span>
+      <div class="min-w-0">
+        <p class="font-semibold">{{ u.nom_complet }}</p>
+        <p class="truncate text-sm text-muted">{{ u.email }}</p>
+      </div>
+    </div>
+
+    <p class="text-sm">{{ u.get_role_display }}</p>
+
+    <p class="flex items-center gap-2 text-sm">
+      <span class="h-2 w-2 shrink-0 rounded-full {% if u.statut_compte == 'ACTIF' %}bg-emerald-600{% elif u.statut_compte == 'EN_ATTENTE' %}bg-amber-400{% elif u.statut_compte == 'SUSPENDU' %}bg-orange-600{% else %}bg-slate-400{% endif %}"></span>
+      {{ u.get_statut_compte_display }}
+    </p>
+
+    {% if u != user %}
+    <details class="relative sm:justify-self-end">
+      <summary class="cursor-pointer list-none rounded-md border border-line px-3 py-1.5 text-sm font-semibold hover:border-brand [&::-webkit-details-marker]:hidden">Gérer</summary>
+      <div class="absolute left-0 z-10 mt-1 w-44 rounded-lg border border-line bg-white p-1 shadow-lg sm:left-auto sm:right-0">
+        {% if u.statut_compte != 'ACTIF' %}
+        <form method="post" action="{% url 'accounts:rh_statut' u.pk 'activer' %}">{% csrf_token %}
+          <button class="block w-full rounded-md px-3 py-2 text-left text-sm hover:bg-brand-soft">Activer</button>
+        </form>
+        {% endif %}
+        {% if u.statut_compte == 'ACTIF' %}
+        <form method="post" action="{% url 'accounts:rh_statut' u.pk 'suspendre' %}">{% csrf_token %}
+          <button class="block w-full rounded-md px-3 py-2 text-left text-sm hover:bg-brand-soft">Suspendre</button>
+        </form>
+        {% endif %}
+        {% if u.statut_compte != 'DESACTIVE' %}
+        <form method="post" action="{% url 'accounts:rh_statut' u.pk 'desactiver' %}"
+              onsubmit="return confirm('Désactiver le compte de {{ u.nom_complet|escapejs }} ?');">{% csrf_token %}
+          <button class="block w-full rounded-md px-3 py-2 text-left text-sm text-red-700 hover:bg-red-50">Désactiver</button>
+        </form>
+        {% endif %}
+      </div>
+    </details>
+    {% else %}
+    <span class="text-sm text-muted sm:justify-self-end">Vous</span>
+    {% endif %}
+  </li>
+  {% empty %}
+  <li class="py-12 text-center text-muted">
+    Aucun compte ne correspond à cette recherche.
+    <a href="{% url 'accounts:rh_liste' %}" class="font-semibold text-brand hover:text-brand-dark">Tout afficher</a>
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Referme un menu « Gérer » quand on clique ailleurs
+  document.addEventListener("click", function (e) {
+    document.querySelectorAll("details[open]").forEach(function (d) {
+      if (!d.contains(e.target)) d.removeAttribute("open");
+    });
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "rh/base_rh.html" %}
+
+{% block title %}Espace RH · ICOSNET{% endblock %}
+
+{% block rh_content %}
+<p class="text-sm text-muted first-letter:uppercase">{% now "l j F Y" %}</p>
+<h1 class="mt-1 font-display text-4xl font-bold tracking-tight sm:text-5xl">Bonjour {{ user.prenom }}.</h1>
+
+<p class="mt-4 max-w-xl text-lg text-muted">
+  {% if en_attente_total %}
+    <strong class="font-semibold text-ink">{{ en_attente_total }} compte{{ en_attente_total|pluralize }}</strong>
+    attend{{ en_attente_total|pluralize:"ent" }} votre validation.
+  {% else %}
+    Aucun compte n'attend votre validation.
+  {% endif %}
+</p>
+
+{% if en_attente %}
+<section class="mt-10">
+  <h2 class="font-display text-xl font-bold">À traiter</h2>
+  <ul class="mt-3 divide-y divide-line border-y border-line">
+    {% for u in en_attente %}
+    <li class="flex flex-wrap items-center justify-between gap-3 py-3">
+      <div>
+        <p class="font-semibold">{{ u.nom_complet }}</p>
+        <p class="text-sm text-muted">{{ u.get_role_display }} · {{ u.email }}</p>
+      </div>
+      <form method="post" action="{% url 'accounts:rh_statut' u.pk 'activer' %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{% url 'core:dashboard_rh' %}">
+        <button class="rounded-md bg-ink px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-brand-dark">Activer le compte</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% if en_attente_total > en_attente|length %}
+  <a href="{% url 'accounts:rh_liste' %}?statut=EN_ATTENTE" class="mt-3 inline-block text-sm font-semibold text-brand hover:text-brand-dark">
+    Voir les {{ en_attente_total }} comptes en attente
+  </a>
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="mt-12">
+  <h2 class="font-display text-xl font-bold">Les comptes</h2>
+  <div class="mt-3 flex items-baseline gap-3">
+    <span class="font-display text-6xl font-bold leading-none tabular-nums">{{ total }}</span>
+    <span class="text-muted">au total</span>
+  </div>
+
+  <div class="mt-5 flex h-2.5 overflow-hidden rounded-full bg-line" role="img" aria-label="Répartition des comptes par statut">
+    {% for s in repartition %}{% if s.nombre %}<span class="{{ s.couleur }}" style="flex: {{ s.nombre }}"></span>{% endif %}{% endfor %}
+  </div>
+
+  <dl class="mt-5 grid grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-4">
+    {% for s in repartition %}
+    <div>
+      <dt class="flex items-center gap-2 text-sm text-muted"><span class="h-2 w-2 rounded-full {{ s.couleur }}"></span>{{ s.libelle }}</dt>
+      <dd class="mt-0.5 font-display text-2xl font-bold tabular-nums">{{ s.nombre }}</dd>
+    </div>
+    {% endfor %}
+  </dl>
+</section>
+
+<p class="mt-14 text-sm text-muted">Les sessions de stage, les demandes et les affectations apparaîtront ici.</p>
+{% endblock %}

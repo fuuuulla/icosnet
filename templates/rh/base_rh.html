@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% with chemin=request.path %}
+<div class="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[12rem_1fr] lg:gap-16 lg:py-14">
+
+  <aside>
+    <p class="hidden text-sm font-semibold text-muted lg:block">Espace RH</p>
+    <nav aria-label="Espace RH" class="lg:mt-4">
+      <ul class="relative flex gap-6 overflow-x-auto lg:block lg:space-y-1 lg:overflow-visible
+                 lg:before:absolute lg:before:bottom-4 lg:before:left-[7px] lg:before:top-4 lg:before:w-px lg:before:bg-line">
+
+        <li>
+          <a href="{% url 'core:dashboard_rh' %}"
+             class="group relative flex items-center gap-3 whitespace-nowrap py-2 {% if chemin == '/espace-rh/' %}font-semibold text-ink{% else %}text-muted hover:text-ink{% endif %}">
+            <span class="relative z-10 hidden h-4 w-4 shrink-0 rounded-full border-2 lg:block {% if chemin == '/espace-rh/' %}border-brand bg-brand{% else %}border-slate-300 bg-paper group-hover:border-brand{% endif %}"></span>
+            Tableau de bord
+          </a>
+        </li>
+
+        <li>
+          <a href="{% url 'accounts:rh_liste' %}"
+             class="group relative flex items-center gap-3 whitespace-nowrap py-2 {% if '/espace-rh/utilisateurs/' in chemin %}font-semibold text-ink{% else %}text-muted hover:text-ink{% endif %}">
+            <span class="relative z-10 hidden h-4 w-4 shrink-0 rounded-full border-2 lg:block {% if '/espace-rh/utilisateurs/' in chemin %}border-brand bg-brand{% else %}border-slate-300 bg-paper group-hover:border-brand{% endif %}"></span>
+            Utilisateurs
+          </a>
+        </li>
+
+        <!-- Rubriques à venir -->
+        <li class="hidden items-center gap-3 py-2 text-slate-400 lg:flex">
+          <span class="relative z-10 h-4 w-4 shrink-0 rounded-full border-2 border-dashed border-slate-300 bg-paper"></span>
+          Sessions <span class="text-xs">bientôt</span>
+        </li>
+        <li class="hidden items-center gap-3 py-2 text-slate-400 lg:flex">
+          <span class="relative z-10 h-4 w-4 shrink-0 rounded-full border-2 border-dashed border-slate-300 bg-paper"></span>
+          Demandes <span class="text-xs">bientôt</span>
+        </li>
+        <li class="hidden items-center gap-3 py-2 text-slate-400 lg:flex">
+          <span class="relative z-10 h-4 w-4 shrink-0 rounded-full border-2 border-dashed border-slate-300 bg-paper"></span>
+          Affectations <span class="text-xs">bientôt</span>
+        </li>
+      </ul>
+    </nav>
+  </aside>
+
+  <div class="min-w-0">{% block rh_content %}{% endblock %}</div>
+</div>
+{% endwith %}
+{% endblock %}

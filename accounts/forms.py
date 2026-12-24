@@ -1,3 +1,4 @@
+from django import forms
 from django.contrib.auth.forms import (
     AuthenticationForm,
     UserChangeForm,
@@ -51,3 +52,18 @@ class ConnexionForm(AuthenticationForm):
                 ),
                 code="compte_bloque",
             )
+
+class CreationRHForm(forms.Form):
+    email = forms.EmailField(label="Adresse e-mail")
+    nom = forms.CharField(max_length=100)
+    prenom = forms.CharField(max_length=100, label="Prénom")
+    role = forms.ChoiceField(choices=Utilisateur.Role.choices, label="Rôle")
+    activer = forms.BooleanField(
+        required=False, initial=True, label="Activer le compte immédiatement"
+    )
+
+    def clean_email(self):
+        email = self.cleaned_data["email"].strip().lower()
+        if Utilisateur.objects.filter(email__iexact=email).exists():
+            raise ValidationError("Cette adresse e-mail est déjà utilisée.")
+        return email

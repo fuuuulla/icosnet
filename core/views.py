@@ -1,3 +1,4 @@
+from django.db.models import Count
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 
@@ -26,7 +27,27 @@ def aiguillage(request):
 
 @role_requis(Role.RH_ADMIN)
 def dashboard_rh(request):
-    return render(request, "core/dashboard.html", {"titre": "Espace RH / Admin"})
+    Statut = Utilisateur.Statut
+    comptes = dict(Utilisateur.objects.values_list("statut_compte").annotate(n=Count("pk")))
+
+    styles = [
+        (Statut.ACTIF, "Actifs", "bg-emerald-600"),
+        (Statut.EN_ATTENTE, "En attente", "bg-amber-400"),
+        (Statut.SUSPENDU, "Suspendus", "bg-orange-600"),
+        (Statut.DESACTIVE, "Désactivés", "bg-slate-400"),
+    ]
+    repartition = [
+        {"libelle": libelle, "nombre": comptes.get(code, 0), "couleur": couleur}
+        for code, libelle, couleur in styles
+    ]
+
+    en_attente = Utilisateur.objects.filter(statut_compte=Statut.EN_ATTENTE).order_by("-date_joined")
+    return render(request, "rh/dashboard.html", {
+        "total": sum(comptes.values()),
+        "repartition": repartition,
+        "en_attente": en_attente[:5],
+        "en_attente_total": comptes.get(Statut.EN_ATTENTE, 0),
+    })
 
 
 @role_requis(Role.ENCADRANT)
