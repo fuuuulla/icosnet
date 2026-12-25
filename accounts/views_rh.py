@@ -79,18 +79,28 @@ def liste(request):
     })
 
 
+
 @role_requis(RH)
 def creer(request):
     form = CreationRHForm(request.POST or None)
+
     if request.method == "POST" and form.is_valid():
-        utilisateur = services.creer_utilisateur(**form.cleaned_data)
-        messages.success(
-            request,
-            f"Compte créé pour {utilisateur.nom_complet}. "
-            "Ses identifiants lui ont été envoyés par e-mail.",
-        )
-        return redirect("accounts:rh_liste")
+        try:
+            utilisateur = services.creer_utilisateur(**form.cleaned_data)
+
+        except services.RegleMetierError as erreur:
+            messages.error(request, str(erreur))
+
+        else:
+            messages.success(
+                request,
+                f"Compte créé pour {utilisateur.nom_complet}. "
+                "Ses identifiants lui ont été envoyés par e-mail.",
+            )
+            return redirect("accounts:rh_liste")
+
     return render(request, "rh/utilisateur_form.html", {"form": form})
+
 
 
 @role_requis(RH)
@@ -106,4 +116,20 @@ def changer_statut(request, pk, action):
         messages.success(request, f"Le compte de {cible.nom_complet} a été {verbe}.")
     except services.RegleMetierError as erreur:
         messages.error(request, str(erreur))
+    return _retour(request)
+
+
+@role_requis(RH)
+@require_POST
+def supprimer(request, pk):
+    cible = get_object_or_404(Utilisateur, pk=pk)
+    nom = cible.nom_complet
+
+    try:
+        services.supprimer_utilisateur(request.user, cible)
+        messages.success(request, f"Le compte de {nom} a été supprimé.")
+
+    except services.RegleMetierError as erreur:
+        messages.error(request, str(erreur))
+
     return _retour(request)

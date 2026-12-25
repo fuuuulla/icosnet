@@ -29,4 +29,5 @@ urlpatterns = [
     path("espace-rh/utilisateurs/", views_rh.liste, name="rh_liste"),
     path("espace-rh/utilisateurs/nouveau/", views_rh.creer, name="rh_creer"),
     path("espace-rh/utilisateurs/<int:pk>/statut/<slug:action>/", views_rh.changer_statut, name="rh_statut"),
+    path("espace-rh/utilisateurs/<int:pk>/supprimer/", views_rh.supprimer, name="rh_supprimer"),
 ]

@@ -142,10 +142,19 @@ MEDIA_ROOT = BASE_DIR / 'media'
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
 MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+    "default": {
+        "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+        "OPTIONS": {
+            "host": os.getenv("EMAIL_HOST", "smtp.gmail.com"),
+            "port": int(os.getenv("EMAIL_PORT", "587")),
+            "use_tls": os.getenv("EMAIL_USE_TLS", "True").lower() == "true",
+            "username": os.getenv("EMAIL_HOST_USER", ""),
+            "password": os.getenv("EMAIL_HOST_PASSWORD", ""),
+            "timeout": 15,
+        },
     },
 }
+    
 
 TAILWIND_CLI_SRC_CSS = BASE_DIR / "static" / "css" / "source.css"
 
@@ -161,5 +170,8 @@ LOGOUT_REDIRECT_URL = "core:home"
 
 # Réinitialisation du mot de passe
 PASSWORD_RESET_TIMEOUT = 3600  # validité du lien : 1 heure
-DEFAULT_FROM_EMAIL = "ICOSNET Pilotage <no-reply@icosnet.local>"
+DEFAULT_FROM_EMAIL = (
+    f"ICOSNET Pilotage <{os.getenv('EMAIL_HOST_USER', '')}>"
+)
+
 SITE_URL = "http://127.0.0.1:8000"

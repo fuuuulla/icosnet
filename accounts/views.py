@@ -1,3 +1,5 @@
+from django.contrib.auth import logout
+from django.shortcuts import redirect
 from django.core.exceptions import NON_FIELD_ERRORS
 # pour afficher msg de secces apres le changement de mot de passe
 from django.contrib import messages
@@ -42,17 +44,22 @@ class ConnexionView(LoginView):
             if reste:
                 return self._page_bloquee(reste)
         return super().form_invalid(form)
+    
 class ChangementMotDePasseView(PasswordChangeView):
     template_name = "accounts/password_change.html"
-    success_url = reverse_lazy("core:aiguillage")
+    success_url = reverse_lazy("accounts:login")
 
     def form_valid(self, form):
-        response = super().form_valid(form)  # enregistre le mot de passe et garde la session
-        utilisateur = self.request.user
+        utilisateur = form.save()  # enregistre le nouveau mot de passe
         utilisateur.doit_changer_mot_de_passe = False
         utilisateur.save(update_fields=["doit_changer_mot_de_passe"])
-        messages.success(self.request, "Votre mot de passe a été modifié.")
-        return response
+
+        logout(self.request)  # on ferme la session par sécurité
+        messages.success(
+            self.request,
+            "Votre mot de passe a été modifié. Connectez-vous avec votre nouveau mot de passe.",
+        )
+        return redirect(self.get_success_url())
     
 class MotDePasseOublieView(PasswordResetView):
     template_name = "accounts/password_reset_form.html"
