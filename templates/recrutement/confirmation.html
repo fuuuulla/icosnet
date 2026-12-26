@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Demande enregistrée · ICOSNET{% endblock %}
+
+{% block content %}
+<section class="mx-auto max-w-3xl px-4 py-16 sm:px-6">
+  <p class="text-sm font-semibold text-brand">Référence {{ reference }}</p>
+  <h1 class="mt-1 font-display text-4xl font-bold tracking-tight sm:text-5xl">Votre demande est enregistrée.</h1>
+  <p class="mt-4 text-lg text-muted">
+    Merci {{ demande.prenom }}. Statut actuel : <strong class="text-ink">{{ demande.get_statut_display }}</strong>.
+  </p>
+
+  <ol class="relative mt-10 space-y-8 before:absolute before:bottom-3 before:left-[7px] before:top-3 before:w-px before:bg-line">
+    <li class="relative flex gap-4">
+      <span class="relative z-10 mt-1 h-4 w-4 shrink-0 rounded-full border-2 border-brand bg-brand"></span>
+      <div><p class="font-semibold">Demande reçue</p>
+      <p class="text-sm text-muted">{{ demande.session.nom_session }} · {{ demande.date_soumission|date:"j F Y" }}</p></div>
+    </li>
+    <li class="relative flex gap-4">
+      <span class="relative z-10 mt-1 h-4 w-4 shrink-0 rounded-full border-2 border-brand bg-paper"></span>
+      <div><p class="font-semibold">Examen par l'équipe RH</p>
+      <p class="text-sm text-muted">Votre dossier et votre CV sont étudiés.</p></div>
+    </li>
+    <li class="relative flex gap-4">
+      <span class="relative z-10 mt-1 h-4 w-4 shrink-0 rounded-full border-2 border-sceau bg-sceau"></span>
+      <div><p class="font-semibold">Réponse par e-mail</p>
+      <p class="text-sm text-muted">Si votre demande est acceptée, vos identifiants arrivent à {{ demande.email }}.</p></div>
+    </li>
+  </ol>
+
+  <div class="mt-10">
+    <h2 class="font-display text-xl font-bold">Vos vœux</h2>
+    <ol class="mt-3 divide-y divide-line border-y border-line">
+      {% for v in voeux %}
+      <li class="flex gap-4 py-3"><span class="font-display font-bold text-brand">{{ v.ordre_preference }}</span> {{ v.projet.titre }}</li>
+      {% endfor %}
+    </ol>
+  </div>
+
+  <a href="/" class="mt-10 inline-block rounded-md border border-line bg-white px-5 py-3 font-semibold transition hover:border-brand">Retour à l'accueil</a>
+</section>
+{% endblock %}

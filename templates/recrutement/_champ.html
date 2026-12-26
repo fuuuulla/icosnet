@@ -1,0 +1,8 @@
+<div>
+  <label for="{{ champ.id_for_label }}" class="block text-sm font-semibold">
+    {{ label }}{% if champ.field.required %}<span class="text-red-700" aria-hidden="true"> *</span>{% endif %}
+  </label>
+  {% if aide %}<p class="mt-0.5 text-sm text-muted">{{ aide }}</p>{% endif %}
+  {{ champ }}
+  {% for e in champ.errors %}<p class="mt-1 text-sm text-red-700">{{ e }}</p>{% endfor %}
+</div>

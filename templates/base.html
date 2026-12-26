@@ -6,6 +6,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}ICOSNET Pilotage{% endblock %}</title>
 
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem("theme") === "dark") {
+          document.documentElement.classList.add("dark");
+        }
+      } catch (e) {}
+    })();
+  </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -22,7 +32,31 @@
   </main>
 
   {% block footer %}{% include "partials/footer.html" %}{% endblock %}
-    {% block extra_js %}{% endblock %}
-  
+
+  {% block extra_js %}{% endblock %}
+
+  <script>
+    (function () {
+      var racine = document.documentElement;
+
+      function majBoutons() {
+        var sombre = racine.classList.contains("dark");
+        document.querySelectorAll("[data-theme-toggle]").forEach(function (b) {
+          b.setAttribute("aria-pressed", sombre);
+        });
+      }
+
+      document.addEventListener("click", function (e) {
+        if (!e.target.closest("[data-theme-toggle]")) return;
+        racine.classList.toggle("dark");
+        try {
+          localStorage.setItem("theme", racine.classList.contains("dark") ? "dark" : "light");
+        } catch (err) {}
+        majBoutons();
+      });
+
+      majBoutons();
+    })();
+  </script>
 </body>
 </html>

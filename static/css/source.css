@@ -4,6 +4,7 @@
 @source "../../templates";
 @source "../../core";
 @source "../../accounts";
+@source "../../recrutement";
 
 @theme {
   --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
@@ -19,3 +20,48 @@
   --color-sceau: #E8A317;
   --color-sceau-soft: #FDF3DC;
 }
+
+/* ===== Mode sombre ===== */
+@custom-variant dark (&:where(.dark, .dark *));
+
+html.dark {
+  color-scheme: dark;
+  --color-paper: #0B1220;
+  --color-ink: #E6EBF5;
+  --color-muted: #9AA7BF;
+  --color-line: #26324D;
+  --color-brand-soft: #16243F;
+}
+
+/* Cartes, champs et menus blancs */
+html.dark .bg-white { background-color: #111B2F; }
+
+/* Boutons blancs posés sur un fond bleu : ils restent blancs */
+html.dark header.bg-brand .bg-white,
+html.dark section.bg-brand .bg-white { background-color: #fff; }
+html.dark header.bg-brand .hover\:bg-brand-soft:hover,
+html.dark section.bg-brand .hover\:bg-brand-soft:hover { background-color: #E5ECFF; }
+
+/* Les fonds « ink » (boutons sombres, pied de page) restent sombres */
+html.dark .bg-ink { background-color: #16223F; }
+html.dark .aria-selected\:bg-ink[aria-selected="true"] { background-color: #16223F; }
+
+/* Liens bleus : plus clairs pour rester lisibles sur fond sombre */
+html.dark .text-brand { color: #7FA0FF; }
+html.dark .hover\:text-brand-dark:hover { color: #A9C0FF; }
+html.dark header.bg-brand .text-brand,
+html.dark section.bg-brand .text-brand { color: #0048FF; }
+
+/* Messages d'erreur, d'avertissement et de succès */
+html.dark .bg-red-50, html.dark .hover\:bg-red-50:hover { background-color: #3B1518; }
+html.dark .border-red-200 { border-color: #7F1D1D; }
+html.dark .text-red-700, html.dark .text-red-800 { color: #FCA5A5; }
+html.dark .bg-amber-50 { background-color: #3A2A0B; }
+html.dark .border-amber-200 { border-color: #78530F; }
+html.dark .text-amber-800, html.dark .text-amber-900 { color: #FCD34D; }
+html.dark .bg-green-50 { background-color: #0F2E1D; }
+html.dark .border-green-200 { border-color: #14532D; }
+html.dark .text-green-800 { color: #86EFAC; }
+html.dark .bg-blue-50 { background-color: #10244A; }
+html.dark .border-blue-200 { border-color: #1E3A8A; }
+html.dark .text-blue-800 { color: #93C5FD; }

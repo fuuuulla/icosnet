@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     # Apps du projet
     'core',
     'accounts',
+    "recrutement",
 ]
 AUTH_USER_MODEL = 'accounts.Utilisateur'
 
