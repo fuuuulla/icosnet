@@ -1,6 +1,10 @@
 from django.db import transaction
+from django.db.models import ProtectedError
 
-from .models import DemandeStage, Voeu
+from accounts.models import Stagiaire, Utilisateur
+from accounts.services import RegleMetierError, creer_utilisateur
+
+from .models import DemandeStage, SessionStage, Voeu
 
 
 @transaction.atomic
@@ -20,3 +24,79 @@ def enregistrer_demande(donnees, session):
         if projet:
             Voeu.objects.create(demande=demande, projet=projet, ordre_preference=rang)
     return demande
+
+
+# ----- Sessions -----
+
+def ouvrir_session(session):
+    if session.statut != SessionStage.Statut.EN_PREPARATION:
+        raise RegleMetierError("Seule une session en préparation peut être ouverte.")
+    if SessionStage.objects.filter(statut=SessionStage.Statut.OUVERTE).exclude(pk=session.pk).exists():
+        raise RegleMetierError(
+            "Une autre session est déjà ouverte aux candidatures : clôturez-la d'abord."
+        )
+    session.statut = SessionStage.Statut.OUVERTE
+    session.save(update_fields=["statut"])
+
+
+def cloturer_session(session):
+    if session.statut != SessionStage.Statut.OUVERTE:
+        raise RegleMetierError("Seule une session ouverte peut être clôturée.")
+    session.statut = SessionStage.Statut.CLOTUREE
+    session.save(update_fields=["statut"])
+
+
+def supprimer_session(session):
+    try:
+        session.delete()
+    except ProtectedError:
+        raise RegleMetierError(
+            "Cette session contient des projets ou des demandes : elle ne peut pas être "
+            "supprimée. Clôturez-la plutôt."
+        )
+
+
+# ----- Traitement des demandes -----
+
+@transaction.atomic
+def accepter_demande(demande):
+    """Crée le compte stagiaire, le profil et le lien, puis envoie les identifiants.
+    Renvoie « cree » (nouveau compte) ou « existant » (compte rattaché)."""
+    if demande.statut != DemandeStage.Statut.EN_ATTENTE_EXAMEN:
+        raise RegleMetierError("Cette demande a déjà été traitée.")
+
+    existant = Utilisateur.objects.filter(email__iexact=demande.email).first()
+
+    if existant is None:
+        # L'e-mail part dans creer_utilisateur : s'il échoue, tout est annulé
+        utilisateur = creer_utilisateur(
+            email=demande.email, nom=demande.nom, prenom=demande.prenom,
+            role=Utilisateur.Role.STAGIAIRE, activer=True,
+        )
+        stagiaire = utilisateur.profil_stagiaire
+        resultat = "cree"
+    elif existant.role == Utilisateur.Role.STAGIAIRE:
+        if existant.statut_compte != Utilisateur.Statut.ACTIF:
+            raise RegleMetierError(
+                f"Ce candidat a déjà un compte, actuellement « {existant.get_statut_compte_display()} ». "
+                "Réactivez-le dans Utilisateurs avant d'accepter la demande."
+            )
+        stagiaire = getattr(existant, "profil_stagiaire", None) or Stagiaire.objects.create(utilisateur=existant)
+        resultat = "existant"
+    else:
+        raise RegleMetierError(
+            f"Cette adresse e-mail appartient déjà à un compte « {existant.get_role_display()} » : "
+            "elle ne peut pas servir à un stagiaire."
+        )
+
+    demande.stagiaire = stagiaire
+    demande.statut = DemandeStage.Statut.ACCEPTEE
+    demande.save()
+    return resultat
+
+
+def refuser_demande(demande):
+    if demande.statut != DemandeStage.Statut.EN_ATTENTE_EXAMEN:
+        raise RegleMetierError("Cette demande a déjà été traitée.")
+    demande.statut = DemandeStage.Statut.REFUSEE
+    demande.save()

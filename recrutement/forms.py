@@ -2,6 +2,7 @@ from django import forms
 
 from .models import DemandeStage, ProjetStage
 from .validators import valider_cv
+from .models import SessionStage
 
 CHAMP = (
     "mt-1.5 w-full rounded-md border border-line bg-white px-4 py-3 text-ink "
@@ -79,4 +80,22 @@ class DemandeForm(forms.Form):
         # RG6 : chaque vœu concerne un projet différent
         if len(choisis) != len({v.pk for v in choisis}):
             raise forms.ValidationError("Un même projet ne peut pas être choisi deux fois.")
+        return donnees
+    
+class SessionForm(forms.ModelForm):
+    class Meta:
+        model = SessionStage
+        fields = ["nom_session", "date_debut", "date_fin"]
+        labels = {"nom_session": "Nom de la session", "date_debut": "Date de début", "date_fin": "Date de fin"}
+        widgets = {
+            "nom_session": forms.TextInput(attrs={"class": CHAMP, "placeholder": "Ex. : Session été 2027"}),
+            "date_debut": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date", "class": CHAMP}),
+            "date_fin": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date", "class": CHAMP}),
+        }
+
+    def clean(self):
+        donnees = super().clean()
+        debut, fin = donnees.get("date_debut"), donnees.get("date_fin")
+        if debut and fin and fin < debut:
+            self.add_error("date_fin", "La date de fin doit être postérieure à la date de début.")
         return donnees

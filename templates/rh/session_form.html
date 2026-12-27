@@ -1,0 +1,26 @@
+{% extends "rh/base_rh.html" %}
+
+{% block title %}{% if session %}Modifier la session{% else %}Nouvelle session{% endif %} · ICOSNET{% endblock %}
+
+{% block rh_content %}
+<a href="{% url 'recrutement:rh_sessions' %}" class="text-sm font-semibold text-brand hover:text-brand-dark">← Sessions</a>
+
+<h1 class="mt-4 font-display text-4xl font-bold tracking-tight">{% if session %}Modifier la session{% else %}Nouvelle session{% endif %}</h1>
+<p class="mt-3 max-w-xl text-muted">
+  {% if session %}Le statut ne se change pas ici : utilisez « Ouvrir » ou « Clôturer » dans la liste.
+  {% else %}La session est créée « En préparation ». Vous l'ouvrirez aux candidatures quand les projets seront prêts.{% endif %}
+</p>
+
+<form method="post" class="mt-8 max-w-xl space-y-6" novalidate>
+  {% csrf_token %}
+  {% include "recrutement/_champ.html" with champ=form.nom_session label="Nom de la session" %}
+  <div class="grid gap-6 sm:grid-cols-2">
+    {% include "recrutement/_champ.html" with champ=form.date_debut label="Date de début" %}
+    {% include "recrutement/_champ.html" with champ=form.date_fin label="Date de fin" %}
+  </div>
+  <div class="flex gap-3">
+    <button type="submit" class="rounded-md bg-brand px-5 py-3 font-semibold text-white transition hover:bg-brand-dark">Enregistrer</button>
+    <a href="{% url 'recrutement:rh_sessions' %}" class="rounded-md border border-line bg-white px-5 py-3 font-semibold hover:border-brand">Annuler</a>
+  </div>
+</form>
+{% endblock %}

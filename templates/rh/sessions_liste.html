@@ -1,0 +1,76 @@
+{% extends "rh/base_rh.html" %}
+
+{% block title %}Sessions · ICOSNET{% endblock %}
+
+{% block rh_content %}
+<header class="flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h1 class="font-display text-4xl font-bold tracking-tight">Sessions de stage</h1>
+    <p class="mt-2 text-muted">Une seule session peut être ouverte aux candidatures à la fois.</p>
+  </div>
+  <a href="{% url 'recrutement:rh_session_creer' %}"
+     class="inline-flex items-center gap-2 rounded-md bg-ink px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-dark">
+    <span aria-hidden="true" class="text-lg leading-none">+</span> Créer une session
+  </a>
+</header>
+
+<ul class="mt-8 divide-y divide-line border-y border-line">
+  {% for s in sessions %}
+  <li class="grid items-center gap-x-6 gap-y-3 py-5 sm:grid-cols-[minmax(0,1fr)_11rem_auto]">
+
+    <div class="min-w-0">
+      <p class="font-semibold">{{ s.nom_session }}</p>
+      <p class="text-sm text-muted">Du {{ s.date_debut|date:"j F Y" }} au {{ s.date_fin|date:"j F Y" }}</p>
+      <p class="mt-1 text-sm text-muted">
+        {{ s.nb_projets }} projet{{ s.nb_projets|pluralize }} ·
+        <a href="{% url 'recrutement:rh_demandes' %}?session={{ s.pk }}" class="font-semibold text-brand hover:text-brand-dark">{{ s.nb_demandes }} demande{{ s.nb_demandes|pluralize }}</a>{% if s.nb_a_examiner %}, dont {{ s.nb_a_examiner }} à examiner{% endif %}
+      </p>
+    </div>
+
+    <p class="flex items-center gap-2 text-sm">
+      <span class="h-2 w-2 shrink-0 rounded-full {% if s.statut == 'OUVERTE' %}bg-emerald-600{% elif s.statut == 'EN_PREPARATION' %}bg-amber-400{% else %}bg-slate-400{% endif %}"></span>
+      {{ s.get_statut_display }}
+    </p>
+
+    <div class="flex items-center gap-2 sm:justify-self-end">
+      {% if s.statut == 'EN_PREPARATION' %}
+      <form method="post" action="{% url 'recrutement:rh_session_action' s.pk 'ouvrir' %}">{% csrf_token %}
+        <button class="rounded-md bg-ink px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-brand-dark">Ouvrir aux candidatures</button>
+      </form>
+      {% elif s.statut == 'OUVERTE' %}
+      <form method="post" action="{% url 'recrutement:rh_session_action' s.pk 'cloturer' %}"
+            onsubmit="return confirm('Clôturer cette session ? Le formulaire de dépôt sera fermé.');">{% csrf_token %}
+        <button class="rounded-md border border-line px-3 py-1.5 text-sm font-semibold hover:border-brand">Clôturer</button>
+      </form>
+      {% endif %}
+
+      <details class="relative">
+        <summary class="cursor-pointer list-none rounded-md border border-line px-3 py-1.5 text-sm font-semibold hover:border-brand [&::-webkit-details-marker]:hidden">Gérer</summary>
+        <div class="absolute right-0 z-10 mt-1 w-44 rounded-lg border border-line bg-white p-1 shadow-lg">
+          <a href="{% url 'recrutement:rh_session_modifier' s.pk %}" class="block rounded-md px-3 py-2 text-sm hover:bg-brand-soft">Modifier</a>
+          <form method="post" action="{% url 'recrutement:rh_session_action' s.pk 'supprimer' %}"
+                onsubmit="return confirm('Voulez-vous vraiment supprimer cette session ? Cette action est irréversible.');">{% csrf_token %}
+            <button class="block w-full rounded-md px-3 py-2 text-left text-sm text-red-700 hover:bg-red-50">Supprimer</button>
+          </form>
+        </div>
+      </details>
+    </div>
+  </li>
+  {% empty %}
+  <li class="py-12 text-center text-muted">
+    Aucune session pour le moment.
+    <a href="{% url 'recrutement:rh_session_creer' %}" class="font-semibold text-brand hover:text-brand-dark">Créer la première</a>
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener("click", function (e) {
+    document.querySelectorAll("details[open]").forEach(function (d) {
+      if (!d.contains(e.target)) d.removeAttribute("open");
+    });
+  });
+</script>
+{% endblock %}

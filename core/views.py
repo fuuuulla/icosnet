@@ -1,7 +1,7 @@
 from django.db.models import Count
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
-
+from recrutement.models import DemandeStage
 from accounts.models import Utilisateur
 
 from .decorators import role_requis
@@ -43,11 +43,14 @@ def dashboard_rh(request):
 
     en_attente = Utilisateur.objects.filter(statut_compte=Statut.EN_ATTENTE).order_by("-date_joined")
     return render(request, "rh/dashboard.html", {
-        "total": sum(comptes.values()),
-        "repartition": repartition,
-        "en_attente": en_attente[:5],
-        "en_attente_total": comptes.get(Statut.EN_ATTENTE, 0),
-    })
+    "total": sum(comptes.values()),
+    "repartition": repartition,
+    "en_attente": en_attente[:5],
+    "en_attente_total": comptes.get(Statut.EN_ATTENTE, 0),
+    "demandes_attente": DemandeStage.objects.filter(
+        statut=DemandeStage.Statut.EN_ATTENTE_EXAMEN
+    ).count(),
+})
 
 
 @role_requis(Role.ENCADRANT)

@@ -1,0 +1,86 @@
+{% extends "rh/base_rh.html" %}
+
+{% block title %}{{ demande.nom_complet }} · ICOSNET{% endblock %}
+
+{% block rh_content %}
+<a href="{% url 'recrutement:rh_demandes' %}?session={{ demande.session_id }}" class="text-sm font-semibold text-brand hover:text-brand-dark">← Demandes</a>
+
+<header class="mt-4 flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h1 class="font-display text-4xl font-bold tracking-tight">{{ demande.nom_complet }}</h1>
+    <p class="mt-2 text-muted">{{ demande.email }} · {{ demande.session.nom_session }} · déposée le {{ demande.date_soumission|date:"j F Y" }}</p>
+  </div>
+  <p class="flex items-center gap-2 text-sm font-semibold">
+    <span class="h-2.5 w-2.5 rounded-full {% if demande.statut == 'ACCEPTEE' %}bg-emerald-600{% elif demande.statut == 'EN_ATTENTE_EXAMEN' %}bg-amber-400{% elif demande.statut == 'REFUSEE' %}bg-red-600{% else %}bg-slate-400{% endif %}"></span>
+    {{ demande.get_statut_display }}
+  </p>
+</header>
+
+<div class="mt-10 grid gap-12 xl:grid-cols-[1.6fr_1fr]">
+
+  <div class="space-y-10">
+
+    <section>
+      <h2 class="font-display text-xl font-bold">Informations académiques</h2>
+      <p class="mt-2 whitespace-pre-line leading-relaxed">{{ demande.informations_academiques }}</p>
+    </section>
+
+    <section>
+      <h2 class="font-display text-xl font-bold">Profil et compétences clés</h2>
+      <p class="mt-2 whitespace-pre-line leading-relaxed">{{ demande.competences }}</p>
+    </section>
+
+    <section>
+      <h2 class="font-display text-xl font-bold">CV</h2>
+      <a href="{% url 'recrutement:rh_demande_cv' demande.pk %}" target="_blank" rel="noopener"
+         class="mt-3 inline-flex items-center gap-2 rounded-md border border-line bg-white px-4 py-2.5 text-sm font-semibold transition hover:border-brand">
+        Ouvrir le CV (PDF)
+      </a>
+    </section>
+
+    <section>
+      <h2 class="font-display text-xl font-bold">Vœux classés</h2>
+      <ol class="relative mt-4 space-y-6 before:absolute before:bottom-3 before:left-[7px] before:top-3 before:w-px before:bg-line">
+        {% for v in voeux %}
+        <li class="relative flex gap-4">
+          <span class="relative z-10 mt-1 h-4 w-4 shrink-0 rounded-full border-2 border-brand {% if forloop.first %}bg-brand{% else %}bg-paper{% endif %}"></span>
+          <div>
+            <p class="font-semibold"><span class="text-brand">Vœu {{ v.ordre_preference }}</span> · {{ v.projet.titre }}</p>
+            <p class="text-sm text-muted">Encadrant : {{ v.projet.encadrant.utilisateur.nom_complet }} · capacité {{ v.projet.capacite_accueil }}</p>
+          </div>
+        </li>
+        {% endfor %}
+      </ol>
+    </section>
+  </div>
+
+  <aside class="xl:sticky xl:top-24 xl:self-start">
+    <div class="rounded-xl border border-line bg-white p-6">
+      <h2 class="font-display text-xl font-bold">Décision</h2>
+
+      {% if demande.statut == 'EN_ATTENTE_EXAMEN' %}
+      <p class="mt-2 text-sm text-muted">
+        En acceptant, un compte stagiaire est créé et ses identifiants sont envoyés à {{ demande.email }}.
+      </p>
+      <form method="post" action="{% url 'recrutement:rh_demande_action' demande.pk 'accepter' %}" class="mt-5"
+            onsubmit="return confirm('Accepter cette demande ? Un compte stagiaire sera créé et ses identifiants envoyés à {{ demande.email|escapejs }}.');">{% csrf_token %}
+        <button class="w-full rounded-md bg-ink px-4 py-3 font-semibold text-white transition hover:bg-brand-dark">Accepter la demande</button>
+      </form>
+      <form method="post" action="{% url 'recrutement:rh_demande_action' demande.pk 'refuser' %}" class="mt-3"
+            onsubmit="return confirm('Refuser cette demande ?');">{% csrf_token %}
+        <button class="w-full rounded-md border border-line px-4 py-3 font-semibold text-red-700 transition hover:bg-red-50">Refuser</button>
+      </form>
+
+      {% else %}
+      <p class="mt-2 text-sm text-muted">Cette demande est traitée (mise à jour le {{ demande.date_derniere_modification|date:"j F Y" }}).</p>
+      {% if demande.stagiaire %}
+      <p class="mt-4 text-sm">Compte stagiaire :</p>
+      <p class="font-semibold">{{ demande.stagiaire.utilisateur.nom_complet }}</p>
+      <p class="text-sm text-muted">{{ demande.stagiaire.utilisateur.get_statut_compte_display }}</p>
+      <a href="{% url 'accounts:rh_liste' %}?q={{ demande.email|urlencode }}" class="mt-3 inline-block text-sm font-semibold text-brand hover:text-brand-dark">Voir dans Utilisateurs</a>
+      {% endif %}
+      {% endif %}
+    </div>
+  </aside>
+</div>
+{% endblock %}

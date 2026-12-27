@@ -27,13 +27,20 @@
         </li>
 
         <!-- Rubriques à venir -->
-        <li class="hidden items-center gap-3 py-2 text-slate-400 lg:flex">
-          <span class="relative z-10 h-4 w-4 shrink-0 rounded-full border-2 border-dashed border-slate-300 bg-paper"></span>
-          Sessions <span class="text-xs">bientôt</span>
+                <li>
+          <a href="{% url 'recrutement:rh_sessions' %}"
+             class="group relative flex items-center gap-3 whitespace-nowrap py-2 {% if '/espace-rh/sessions/' in chemin %}font-semibold text-ink{% else %}text-muted hover:text-ink{% endif %}">
+            <span class="relative z-10 hidden h-4 w-4 shrink-0 rounded-full border-2 lg:block {% if '/espace-rh/sessions/' in chemin %}border-brand bg-brand{% else %}border-slate-300 bg-paper group-hover:border-brand{% endif %}"></span>
+            Sessions
+          </a>
         </li>
-        <li class="hidden items-center gap-3 py-2 text-slate-400 lg:flex">
-          <span class="relative z-10 h-4 w-4 shrink-0 rounded-full border-2 border-dashed border-slate-300 bg-paper"></span>
-          Demandes <span class="text-xs">bientôt</span>
+
+        <li>
+          <a href="{% url 'recrutement:rh_demandes' %}"
+             class="group relative flex items-center gap-3 whitespace-nowrap py-2 {% if '/espace-rh/demandes/' in chemin %}font-semibold text-ink{% else %}text-muted hover:text-ink{% endif %}">
+            <span class="relative z-10 hidden h-4 w-4 shrink-0 rounded-full border-2 lg:block {% if '/espace-rh/demandes/' in chemin %}border-brand bg-brand{% else %}border-slate-300 bg-paper group-hover:border-brand{% endif %}"></span>
+            Demandes
+          </a>
         </li>
         <li class="hidden items-center gap-3 py-2 text-slate-400 lg:flex">
           <span class="relative z-10 h-4 w-4 shrink-0 rounded-full border-2 border-dashed border-slate-300 bg-paper"></span>

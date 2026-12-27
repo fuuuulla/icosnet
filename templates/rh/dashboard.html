@@ -14,7 +14,14 @@
     Aucun compte n'attend votre validation.
   {% endif %}
 </p>
-
+{% if demandes_attente %}
+<p class="mt-2 max-w-xl text-lg text-muted">
+  <a href="{% url 'recrutement:rh_demandes' %}?statut=EN_ATTENTE_EXAMEN"
+     class="font-semibold text-brand hover:text-brand-dark">
+    {{ demandes_attente }} demande{{ demandes_attente|pluralize }} de stage à examiner
+  </a>.
+</p>
+{% endif %}
 {% if en_attente %}
 <section class="mt-10">
   <h2 class="font-display text-xl font-bold">À traiter</h2>
