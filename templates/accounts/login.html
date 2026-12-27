@@ -8,13 +8,164 @@
 
 {% block content %}
 <style>
+  /* ===== Graphe du panneau de gauche ===== */
+  .graphe { display: block; width: 100%; max-width: 15rem; margin-top: 1.5rem; }
   .draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.4s ease-out .3s forwards; }
   .pop { opacity: 0; animation: pop .5s ease-out forwards; }
   @keyframes draw { to { stroke-dashoffset: 0; } }
   @keyframes pop { to { opacity: 1; } }
+
+  /* ===== Ciel ===== */
+  .ciel {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: 80vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1.25rem;
+    container-type: inline-size;
+    background:
+      radial-gradient(40rem 20rem at 85% -8%, rgba(0, 72, 255, .13), transparent 70%),
+      linear-gradient(180deg, #E6EEFF 0%, #F1F6FF 55%, #F5F7FB 100%);
+  }
+  @media (min-width: 1024px) { .ciel { min-height: 100vh; } }
+  html.dark .ciel {
+    background:
+      radial-gradient(40rem 20rem at 85% -8%, rgba(0, 72, 255, .22), transparent 70%),
+      linear-gradient(180deg, #0C1838 0%, #0B1220 70%);
+  }
+
+  /* ===== Petits nuages ===== */
+  .nuage {
+    position: absolute;
+    left: 0;
+    top: var(--top);
+    z-index: 0;
+    width: var(--w);
+    opacity: var(--o);
+    color: #fff;
+    pointer-events: none;
+    filter: drop-shadow(0 6px 10px rgba(0, 72, 255, .10));
+    animation: derive var(--d) linear var(--delai) infinite;
+    will-change: transform;
+  }
+  .nuage svg { display: block; width: 100%; height: auto; animation: flotte var(--b) ease-in-out infinite alternate; }
+  .miroir svg { scale: -1 1; }
+  html.dark .nuage { color: #6F8FE8; filter: none; opacity: calc(var(--o) * .16); }
+
+  @keyframes derive {
+    from { transform: translateX(-140px); }
+    to   { transform: translateX(calc(100cqw + 20px)); }
+  }
+  @keyframes flotte {
+    from { translate: 0 -5px; }
+    to   { translate: 0 6px; }
+  }
+  /* Navigateur sans unités cqw : nuages fixes, mais bien placés */
+  @supports not (width: 1cqw) {
+    .nuage { animation: none; left: var(--fix); }
+  }
+
+  /* ===== Carte ===== */
+  .carte {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 26rem;
+    padding: 1.75rem;
+    background: #fff;
+    border: 1px solid var(--color-line, #D9E0EE);
+    border-radius: 1rem;
+    box-shadow: 0 1px 2px rgba(10, 22, 51, .04), 0 24px 48px -24px rgba(0, 72, 255, .35);
+    animation: entree .6s ease-out both;
+  }
+  @media (min-width: 640px) { .carte { padding: 2rem; } }
+  html.dark .carte { background: #111B2F; box-shadow: 0 24px 48px -24px rgba(0, 0, 0, .7); }
+  @keyframes entree { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+  .carte-tete { display: flex; align-items: center; justify-content: space-between; }
+  .carte-icone {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 2.75rem; height: 2.75rem; border-radius: .75rem;
+    background: var(--color-brand-soft, #E5ECFF); color: #0048FF;
+  }
+  html.dark .carte-icone { color: #7FA0FF; }
+  .carte-icone svg { width: 1.35rem; height: 1.35rem; }
+
+  .carte h2 {
+    margin: 1.1rem 0 0;
+    font-family: var(--font-display, inherit);
+    font-size: 1.6rem; line-height: 1.15; font-weight: 700;
+    color: var(--color-ink, #0A1633);
+  }
+  .carte-intro { margin: .4rem 0 0; font-size: .9rem; line-height: 1.5; color: var(--color-muted, #51607A); }
+
+  /* ===== Alertes ===== */
+  .lg-alerte { margin-top: 1rem; padding: .65rem .9rem; border: 1px solid; border-radius: .5rem; font-size: .85rem; line-height: 1.4; }
+  .lg-error   { background: #FEF2F2; border-color: #FECACA; color: #991B1B; }
+  .lg-warning { background: #FFFBEB; border-color: #FDE68A; color: #78350F; }
+  .lg-success { background: #F0FDF4; border-color: #BBF7D0; color: #166534; }
+  .lg-info    { background: #EFF6FF; border-color: #BFDBFE; color: #1E40AF; }
+  html.dark .lg-error   { background: #3B1518; border-color: #7F1D1D; color: #FCA5A5; }
+  html.dark .lg-warning { background: #3A2A0B; border-color: #78530F; color: #FCD34D; }
+  html.dark .lg-success { background: #0F2E1D; border-color: #14532D; color: #86EFAC; }
+  html.dark .lg-info    { background: #10244A; border-color: #1E3A8A; color: #93C5FD; }
+
+  /* ===== Formulaire ===== */
+  .lg-form { margin-top: 1.4rem; display: grid; gap: 1rem; }
+  .lg-label { display: block; margin-bottom: .35rem; font-size: .85rem; font-weight: 600; color: var(--color-ink, #0A1633); }
+  .lg-wrap { position: relative; }
+  .lg-wrap .ico {
+    position: absolute; left: .9rem; top: 50%;
+    width: 1.15rem; height: 1.15rem; transform: translateY(-50%);
+    color: var(--color-muted, #51607A); pointer-events: none;
+  }
+  .lg-input {
+    width: 100%; height: 2.75rem; padding: 0 1rem 0 2.65rem;
+    border: 1px solid var(--color-line, #D9E0EE); border-radius: .6rem;
+    background: #fff; color: var(--color-ink, #0A1633);
+    font: inherit; font-size: .95rem;
+  }
+  .lg-input.avec-bouton { padding-right: 5.5rem; }
+  .lg-input::placeholder { color: #94A3B8; }
+  .lg-input:focus { outline: 2px solid #0048FF; outline-offset: 0; border-color: #0048FF; }
+  html.dark .lg-input { background: #0B1428; }
+  html.dark .lg-input:focus { outline-color: #7FA0FF; border-color: #7FA0FF; }
+
+  .lg-toggle {
+    position: absolute; top: 0; right: 0; height: 100%; padding: 0 1rem;
+    border: 0; background: none; cursor: pointer;
+    font: inherit; font-size: .85rem; font-weight: 600; color: #0048FF;
+  }
+  html.dark .lg-toggle { color: #7FA0FF; }
+
+  .lg-submit {
+    width: 100%; height: 2.9rem; margin-top: .25rem;
+    border: 0; border-radius: .6rem; cursor: pointer;
+    background: #0048FF; color: #fff;
+    font: inherit; font-weight: 600; transition: background .15s;
+  }
+  .lg-submit:hover { background: #0036C7; }
+  .lg-submit:disabled { opacity: .5; cursor: not-allowed; }
+  .lg-submit:focus-visible { outline: 2px solid #0048FF; outline-offset: 2px; }
+
+  /* ===== Liens du bas ===== */
+  .lg-pied { margin-top: 1.25rem; padding-top: 1.1rem; border-top: 1px solid var(--color-line, #D9E0EE); font-size: .85rem; }
+  .lg-liens { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 1rem; white-space: nowrap; }
+  .lg-lien { font-weight: 600; color: #0048FF; text-decoration: none; }
+  .lg-lien:hover { color: #0036C7; text-decoration: underline; }
+  html.dark .lg-lien { color: #7FA0FF; }
+  html.dark .lg-lien:hover { color: #A9C0FF; }
+  .lg-demande { margin: .9rem 0 0; color: var(--color-muted, #51607A); }
+  @media (max-width: 380px) { .lg-liens { font-size: .78rem; } }
+
   @media (prefers-reduced-motion: reduce) {
     .draw { animation: none; stroke-dashoffset: 0; }
     .pop { animation: none; opacity: 1; }
+    .nuage, .nuage svg, .carte { animation: none; }
+    .nuage { transform: translateX(var(--fixpx, 0)); }
   }
 </style>
 
@@ -34,7 +185,7 @@
         Une seule porte d'entrée. Selon votre rôle, vous arrivez directement sur votre espace.
       </p>
 
-      <svg class="mt-8 w-full max-w-xs" viewBox="0 0 400 450" role="img"
+      <svg class="graphe" viewBox="0 0 400 450" role="img"
            aria-label="Trois parcours, stagiaire, encadrant et RH, convergent vers un seul accès à votre espace.">
         <g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round">
           <path class="draw" pathLength="1" stroke-opacity=".7" d="M60 50 C60 170 200 150 200 300"/>
@@ -67,62 +218,102 @@
     <p class="hidden text-sm text-white/70 lg:block">© 2026 ICOSNET. Projet de fin de formation, INSFP Rahmania.</p>
   </aside>
 
-  <!-- Formulaire -->
-  <section class="flex items-center justify-center px-4 py-12 sm:px-6">
-    <div class="w-full max-w-sm">
-          <div class="mb-6 flex justify-end">
+  <!-- Côté formulaire : le ciel -->
+  <section class="ciel">
+
+    <!-- Forme du nuage, définie une seule fois -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+      <symbol id="forme-nuage" viewBox="0 0 220 90">
+        <circle cx="62" cy="58" r="26"/><circle cx="104" cy="40" r="34"/>
+        <circle cx="148" cy="54" r="28"/><circle cx="184" cy="64" r="18"/>
+        <rect x="38" y="58" width="160" height="26" rx="13"/>
+      </symbol>
+    </svg>
+
+    <!-- 8 petits nuages. --top hauteur · --w taille · --o opacité · --d durée de la traversée · --delai décalage · --b balancement -->
+    <div aria-hidden="true">
+      <div class="nuage"         style="--top:7%;  --w:120px; --o:.95; --d:110s; --delai:-30s;  --b:8s;  --fix:12%"><svg viewBox="0 0 220 90" fill="currentColor"><use href="#forme-nuage"/></svg></div>
+      <div class="nuage miroir"  style="--top:16%; --w:76px;  --o:.80; --d:140s; --delai:-100s; --b:9s;  --fix:70%"><svg viewBox="0 0 220 90" fill="currentColor"><use href="#forme-nuage"/></svg></div>
+      <div class="nuage"         style="--top:30%; --w:100px; --o:.90; --d:125s; --delai:-60s;  --b:11s; --fix:40%"><svg viewBox="0 0 220 90" fill="currentColor"><use href="#forme-nuage"/></svg></div>
+      <div class="nuage miroir"  style="--top:40%; --w:56px;  --o:.65; --d:175s; --delai:-70s;  --b:7s;  --fix:84%"><svg viewBox="0 0 220 90" fill="currentColor"><use href="#forme-nuage"/></svg></div>
+      <div class="nuage"         style="--top:55%; --w:110px; --o:.85; --d:120s; --delai:-90s;  --b:10s; --fix:6%"><svg viewBox="0 0 220 90" fill="currentColor"><use href="#forme-nuage"/></svg></div>
+      <div class="nuage miroir"  style="--top:70%; --w:80px;  --o:.80; --d:150s; --delai:-45s;  --b:9s;  --fix:78%"><svg viewBox="0 0 220 90" fill="currentColor"><use href="#forme-nuage"/></svg></div>
+      <div class="nuage"         style="--top:84%; --w:128px; --o:.90; --d:135s; --delai:-120s; --b:12s; --fix:30%"><svg viewBox="0 0 220 90" fill="currentColor"><use href="#forme-nuage"/></svg></div>
+      <div class="nuage miroir"  style="--top:93%; --w:64px;  --o:.70; --d:165s; --delai:-20s;  --b:8s;  --fix:58%"><svg viewBox="0 0 220 90" fill="currentColor"><use href="#forme-nuage"/></svg></div>
+    </div>
+
+    <!-- Carte -->
+    <div class="carte">
+
+      <div class="carte-tete">
+        <span class="carte-icone">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 11V8a5 5 0 0 1 10 0v3"/>
+            <path d="M6 11h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1z"/>
+          </svg>
+        </span>
         {% include "partials/theme_toggle.html" with tone="dark" %}
       </div>
-      <h2 class="font-display text-3xl font-bold">Se connecter</h2>
-      <p class="mt-2 text-muted">Saisissez l'adresse e-mail et le mot de passe de votre compte.</p>
 
-      {% include "partials/messages.html" %}
+      <h2>Se connecter</h2>
+      <p class="carte-intro">Saisissez l'adresse e-mail et le mot de passe de votre compte.</p>
+
+      {% for message in messages %}
+      <div class="lg-alerte lg-{{ message.tags }}" role="status">{{ message }}</div>
+      {% endfor %}
 
       {% if form.errors %}
-      <div role="alert" class="mt-6 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+      <div role="alert" class="lg-alerte lg-error">
         {% if form.non_field_errors %}{{ form.non_field_errors|join:" " }}{% else %}Vérifiez les informations saisies.{% endif %}
       </div>
       {% endif %}
 
       {% if bloque %}
-      <div role="alert" class="mt-6 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+      <div role="alert" class="lg-alerte lg-warning">
         Trop de tentatives échouées. Réessayez dans <strong id="compte-a-rebours">{{ bloque }}</strong> secondes.
       </div>
       {% endif %}
 
-      <form method="post" class="mt-8 space-y-5" novalidate>
+      <form method="post" class="lg-form" novalidate>
         {% csrf_token %}
         {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
 
         <div>
-          <label for="id_username" class="block text-sm font-semibold">Adresse e-mail</label>
-          <input id="id_username" name="username" type="email"
-       autocomplete="off" required autofocus
-                 value="{{ form.username.value|default:'' }}" placeholder="prenom.nom@exemple.dz"
-                 class="mt-1.5 w-full rounded-md border border-line bg-white px-4 py-3 text-ink placeholder:text-slate-400 focus:border-brand focus:outline-2 focus:outline-brand">
-        </div>
-
-        <div>
-          <label for="id_password" class="block text-sm font-semibold">Mot de passe</label>
-          <div class="relative mt-1.5">
-            <input id="id_password" name="password" type="password"
-       autocomplete="new-password" required
-                   class="w-full rounded-md border border-line bg-white px-4 py-3 pr-24 text-ink focus:border-brand focus:outline-2 focus:outline-brand">
-            <button id="toggle-pwd" type="button" aria-pressed="false"
-                    class="absolute inset-y-0 right-0 px-4 text-sm font-semibold text-brand hover:text-brand-dark">Afficher</button>
+          <label for="id_username" class="lg-label">Adresse e-mail</label>
+          <div class="lg-wrap">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>
+            </svg>
+            <input id="id_username" name="username" type="email" class="lg-input"
+                   autocomplete="off" required autofocus
+                   value="{{ form.username.value|default:'' }}" placeholder="prenom.nom@exemple.dz">
           </div>
         </div>
 
-        <button id="btn-connexion" type="submit" {% if bloque %}disabled{% endif %}
-                class="w-full rounded-md bg-brand px-5 py-3 font-semibold text-white transition hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
-          Se connecter
-        </button>
+        <div>
+          <label for="id_password" class="lg-label">Mot de passe</label>
+          <div class="lg-wrap">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="5" y="11" width="14" height="10" rx="1.5"/>
+            </svg>
+            <input id="id_password" name="password" type="password" class="lg-input avec-bouton"
+                   autocomplete="new-password" required>
+            <button id="toggle-pwd" type="button" class="lg-toggle" aria-pressed="false">Afficher</button>
+          </div>
+        </div>
+
+        <button id="btn-connexion" type="submit" class="lg-submit" {% if bloque %}disabled{% endif %}>Se connecter</button>
       </form>
 
-      <div class="mt-8 space-y-2 border-t border-line pt-6 text-sm text-muted">
-        <p><a href="{% url 'accounts:password_reset' %}" class="font-semibold text-brand hover:text-brand-dark">Mot de passe oublié ?</a></p>
-        <p>Vous cherchez un stage ? <a href="{% url 'recrutement:deposer' %}" class="font-semibold text-brand hover:text-brand-dark">Déposez une demande</a>.</p>
-        <p><a href="/" class="font-semibold text-brand hover:text-brand-dark">Retour à l'accueil</a></p>
+      <div class="lg-pied">
+        <!-- Deux liens sur une seule ligne -->
+        <div class="lg-liens">
+          <a href="{% url 'accounts:password_reset' %}" class="lg-lien">Mot de passe oublié ?</a>
+          <a href="/" class="lg-lien">Retour à l'accueil</a>
+        </div>
+
+        <!-- Inchangé : reste en dessous -->
+        <p class="lg-demande">Vous cherchez un stage ? <a href="{% url 'recrutement:deposer' %}" class="lg-lien">Déposez une demande</a>.</p>
       </div>
     </div>
   </section>
@@ -145,7 +336,6 @@
 <script>
 (function () {
     var compteur = document.getElementById("compte-a-rebours");
-
     if (!compteur) return;
 
     var restant = parseInt(compteur.textContent, 10);
@@ -153,14 +343,12 @@
 
     var minuteur = setInterval(function () {
         restant -= 1;
-
         if (restant <= 0) {
             clearInterval(minuteur);
             compteur.closest("[role=alert]").remove();
             bouton.disabled = false;
             return;
         }
-
         compteur.textContent = restant;
     }, 1000);
 })();
