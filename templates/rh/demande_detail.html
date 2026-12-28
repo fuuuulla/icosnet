@@ -1,86 +1,283 @@
+
 {% extends "rh/base_rh.html" %}
 
 {% block title %}{{ demande.nom_complet }} · ICOSNET{% endblock %}
 
 {% block rh_content %}
-<a href="{% url 'recrutement:rh_demandes' %}?session={{ demande.session_id }}" class="text-sm font-semibold text-brand hover:text-brand-dark">← Demandes</a>
 
-<header class="mt-4 flex flex-wrap items-end justify-between gap-4">
-  <div>
-    <h1 class="font-display text-4xl font-bold tracking-tight">{{ demande.nom_complet }}</h1>
-    <p class="mt-2 text-muted">{{ demande.email }} · {{ demande.session.nom_session }} · déposée le {{ demande.date_soumission|date:"j F Y" }}</p>
-  </div>
-  <p class="flex items-center gap-2 text-sm font-semibold">
-    <span class="h-2.5 w-2.5 rounded-full {% if demande.statut == 'ACCEPTEE' %}bg-emerald-600{% elif demande.statut == 'EN_ATTENTE_EXAMEN' %}bg-amber-400{% elif demande.statut == 'REFUSEE' %}bg-red-600{% else %}bg-slate-400{% endif %}"></span>
-    {{ demande.get_statut_display }}
-  </p>
-</header>
+<div class="space-y-6">
 
-<div class="mt-10 grid gap-12 xl:grid-cols-[1.6fr_1fr]">
+  <!-- Retour -->
+  <a href="{% url 'recrutement:rh_demandes' %}?session={{ demande.session_id }}"
+     class="inline-flex items-center gap-2 rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-semibold text-brand shadow-sm transition hover:border-brand hover:bg-brand-soft dark:bg-slate-900">
+    <span aria-hidden="true">←</span>
+    Retour aux demandes
+  </a>
 
-  <div class="space-y-10">
+  <!-- En-tête candidat -->
+  <header class="relative overflow-hidden rounded-3xl border border-blue-200 bg-gradient-to-r from-blue-50 via-white to-blue-100 p-6 shadow-sm dark:border-blue-900 dark:from-slate-900 dark:via-slate-900 dark:to-blue-950 sm:p-8">
+    <div class="absolute -right-12 -top-20 h-64 w-64 rounded-full bg-blue-200/30 blur-3xl dark:bg-blue-500/10"></div>
 
-    <section>
-      <h2 class="font-display text-xl font-bold">Informations académiques</h2>
-      <p class="mt-2 whitespace-pre-line leading-relaxed">{{ demande.informations_academiques }}</p>
-    </section>
+    <div class="relative flex flex-wrap items-center justify-between gap-6">
+      <div class="flex min-w-0 items-center gap-5">
+        <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-brand text-xl font-bold text-white shadow-lg shadow-blue-500/20 sm:h-20 sm:w-20 sm:text-2xl">
+          {{ demande.prenom|first|upper }}{{ demande.nom|first|upper }}
+        </div>
 
-    <section>
-      <h2 class="font-display text-xl font-bold">Profil et compétences clés</h2>
-      <p class="mt-2 whitespace-pre-line leading-relaxed">{{ demande.competences }}</p>
-    </section>
+        <div class="min-w-0">
+          <p class="text-xs font-bold uppercase tracking-widest text-brand">Dossier de candidature</p>
+          <h1 class="mt-1 truncate font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+            {{ demande.nom_complet }}
+          </h1>
 
-    <section>
-      <h2 class="font-display text-xl font-bold">CV</h2>
-      <a href="{% url 'recrutement:rh_demande_cv' demande.pk %}" target="_blank" rel="noopener"
-         class="mt-3 inline-flex items-center gap-2 rounded-md border border-line bg-white px-4 py-2.5 text-sm font-semibold transition hover:border-brand">
-        Ouvrir le CV (PDF)
-      </a>
-    </section>
-
-    <section>
-      <h2 class="font-display text-xl font-bold">Vœux classés</h2>
-      <ol class="relative mt-4 space-y-6 before:absolute before:bottom-3 before:left-[7px] before:top-3 before:w-px before:bg-line">
-        {% for v in voeux %}
-        <li class="relative flex gap-4">
-          <span class="relative z-10 mt-1 h-4 w-4 shrink-0 rounded-full border-2 border-brand {% if forloop.first %}bg-brand{% else %}bg-paper{% endif %}"></span>
-          <div>
-            <p class="font-semibold"><span class="text-brand">Vœu {{ v.ordre_preference }}</span> · {{ v.projet.titre }}</p>
-            <p class="text-sm text-muted">Encadrant : {{ v.projet.encadrant.utilisateur.nom_complet }} · capacité {{ v.projet.capacite_accueil }}</p>
+          <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
+            <span class="inline-flex items-center gap-2">
+              <span>✉</span>
+              {{ demande.email }}
+            </span>
+            <span class="inline-flex items-center gap-2">
+              <span>▦</span>
+              Déposée le {{ demande.date_soumission|date:"j F Y" }}
+            </span>
           </div>
-        </li>
-        {% endfor %}
-      </ol>
-    </section>
-  </div>
+          <p class="mt-2 text-xs text-muted">Session : {{ demande.session.nom_session }}</p>
+        </div>
+      </div>
 
-  <aside class="xl:sticky xl:top-24 xl:self-start">
-    <div class="rounded-xl border border-line bg-white p-6">
-      <h2 class="font-display text-xl font-bold">Décision</h2>
-
-      {% if demande.statut == 'EN_ATTENTE_EXAMEN' %}
-      <p class="mt-2 text-sm text-muted">
-        En acceptant, un compte stagiaire est créé et ses identifiants sont envoyés à {{ demande.email }}.
-      </p>
-      <form method="post" action="{% url 'recrutement:rh_demande_action' demande.pk 'accepter' %}" class="mt-5"
-            onsubmit="return confirm('Accepter cette demande ? Un compte stagiaire sera créé et ses identifiants envoyés à {{ demande.email|escapejs }}.');">{% csrf_token %}
-        <button class="w-full rounded-md bg-ink px-4 py-3 font-semibold text-white transition hover:bg-brand-dark">Accepter la demande</button>
-      </form>
-      <form method="post" action="{% url 'recrutement:rh_demande_action' demande.pk 'refuser' %}" class="mt-3"
-            onsubmit="return confirm('Refuser cette demande ?');">{% csrf_token %}
-        <button class="w-full rounded-md border border-line px-4 py-3 font-semibold text-red-700 transition hover:bg-red-50">Refuser</button>
-      </form>
-
-      {% else %}
-      <p class="mt-2 text-sm text-muted">Cette demande est traitée (mise à jour le {{ demande.date_derniere_modification|date:"j F Y" }}).</p>
-      {% if demande.stagiaire %}
-      <p class="mt-4 text-sm">Compte stagiaire :</p>
-      <p class="font-semibold">{{ demande.stagiaire.utilisateur.nom_complet }}</p>
-      <p class="text-sm text-muted">{{ demande.stagiaire.utilisateur.get_statut_compte_display }}</p>
-      <a href="{% url 'accounts:rh_liste' %}?q={{ demande.email|urlencode }}" class="mt-3 inline-block text-sm font-semibold text-brand hover:text-brand-dark">Voir dans Utilisateurs</a>
-      {% endif %}
-      {% endif %}
+      <div class="shrink-0">
+        {% if demande.statut == 'ACCEPTEE' %}
+          <span class="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-bold text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300">
+            <span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
+            Acceptée
+          </span>
+        {% elif demande.statut == 'EN_ATTENTE_EXAMEN' %}
+          <span class="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm font-bold text-amber-700 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-300">
+            <span class="h-2.5 w-2.5 rounded-full bg-amber-500"></span>
+            En attente d'examen
+          </span>
+        {% elif demande.statut == 'REFUSEE' %}
+          <span class="inline-flex items-center gap-2 rounded-full border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-bold text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300">
+            <span class="h-2.5 w-2.5 rounded-full bg-red-500"></span>
+            Refusée
+          </span>
+        {% else %}
+          <span class="inline-flex items-center gap-2 rounded-full border border-line bg-slate-100 px-4 py-2.5 text-sm font-bold text-muted dark:bg-slate-800">
+            {{ demande.get_statut_display }}
+          </span>
+        {% endif %}
+      </div>
     </div>
-  </aside>
+  </header>
+
+  <!-- Contenu principal -->
+  <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,1.7fr)_minmax(290px,0.9fr)]">
+
+    <div class="min-w-0 space-y-6">
+
+      <!-- Informations candidat -->
+      <section class="overflow-hidden rounded-2xl border border-line bg-white p-5 shadow-sm dark:bg-slate-900 sm:p-6">
+        <div class="flex items-center gap-3 border-b border-line pb-4">
+          <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-xl text-brand">♙</span>
+          <div>
+            <h2 class="font-display text-lg font-bold text-ink">Informations du candidat</h2>
+            <p class="text-xs text-muted">Profil académique et compétences</p>
+          </div>
+        </div>
+
+        <div class="grid gap-6 pt-5 md:grid-cols-2">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-muted">Informations académiques</p>
+            <p class="mt-2 whitespace-pre-line leading-relaxed text-ink">{{ demande.informations_academiques|default:"Non renseignées" }}</p>
+          </div>
+
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-muted">Profil et compétences clés</p>
+            <p class="mt-2 whitespace-pre-line leading-relaxed text-ink">{{ demande.competences|default:"Non renseignées" }}</p>
+          </div>
+        </div>
+
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-paper p-4 dark:bg-slate-800">
+          <div class="flex items-center gap-3">
+            <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-red-50 text-lg text-red-600 dark:bg-red-950">PDF</span>
+            <div>
+              <p class="font-semibold text-ink">Curriculum Vitae</p>
+              <p class="text-xs text-muted">Document PDF fourni par le candidat</p>
+            </div>
+          </div>
+
+          <a href="{% url 'recrutement:rh_demande_cv' demande.pk %}"
+             target="_blank" rel="noopener"
+             class="inline-flex items-center gap-2 rounded-xl border border-brand bg-white px-4 py-2.5 text-sm font-bold text-brand transition hover:bg-brand hover:text-white dark:bg-slate-900">
+            Consulter le CV
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Voeux -->
+      <section class="rounded-2xl border border-line bg-white p-5 shadow-sm dark:bg-slate-900 sm:p-6">
+        <div class="flex items-center gap-3 border-b border-line pb-4">
+          <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-xl text-brand">☷</span>
+          <div>
+            <h2 class="font-display text-lg font-bold text-ink">Vœux classés</h2>
+            <p class="text-xs text-muted">Projets sélectionnés par ordre de préférence</p>
+          </div>
+        </div>
+
+        <ol class="relative mt-6 space-y-6 before:absolute before:bottom-5 before:left-4 before:top-5 before:w-px before:bg-blue-200 dark:before:bg-blue-900">
+          {% for v in voeux %}
+          <li class="relative flex gap-4">
+            <div class="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-brand bg-brand text-sm font-bold text-white shadow-sm">
+              {{ v.ordre_preference }}
+            </div>
+
+            <div class="min-w-0 flex-1 rounded-xl border border-line bg-paper p-4 transition hover:border-blue-200 dark:bg-slate-800 dark:hover:border-blue-900">
+              <p class="font-bold leading-snug text-ink">
+                Vœu {{ v.ordre_preference }} · {{ v.projet.titre }}
+              </p>
+              <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
+                <span>Encadrant : {{ v.projet.encadrant.utilisateur.nom_complet }}</span>
+                <span>Capacité : {{ v.projet.capacite_accueil }}</span>
+              </div>
+            </div>
+          </li>
+          {% empty %}
+          <li class="py-6 text-center text-sm text-muted">
+            Aucun vœu renseigné.
+          </li>
+          {% endfor %}
+        </ol>
+      </section>
+    </div>
+
+    <!-- Panneau décision -->
+    <aside class="xl:sticky xl:top-24">
+      <section class="overflow-hidden rounded-2xl border border-line bg-white shadow-sm dark:bg-slate-900">
+
+        <div class="border-b border-line p-5 sm:p-6">
+          <div class="flex items-center gap-3">
+            <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-xl text-brand">✓</span>
+            <div>
+              <h2 class="font-display text-lg font-bold text-ink">Décision</h2>
+              <p class="text-xs text-muted">Suivi du traitement du dossier</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-5 p-5 sm:p-6">
+
+          {% if demande.statut == 'EN_ATTENTE_EXAMEN' %}
+
+            <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-900 dark:bg-amber-950">
+              <div class="flex items-start gap-3">
+                <span class="text-2xl text-amber-600">◷</span>
+                <div>
+                  <p class="font-bold text-amber-800 dark:text-amber-300">Demande en attente d'examen</p>
+                  <p class="mt-1 text-sm leading-relaxed text-amber-700 dark:text-amber-200">
+                    Ce dossier attend votre décision. Veuillez examiner les informations avant de poursuivre.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-xl bg-paper p-4 dark:bg-slate-800">
+              <p class="text-xs font-bold uppercase tracking-wider text-muted">Date de dépôt</p>
+              <p class="mt-1 font-semibold text-ink">{{ demande.date_soumission|date:"j F Y" }}</p>
+            </div>
+
+            <div class="space-y-3">
+              <form method="post"
+                    action="{% url 'recrutement:rh_demande_action' demande.pk 'accepter' %}"
+                    onsubmit="return confirm('Accepter cette demande ? Un compte stagiaire sera créé et ses identifiants envoyés à {{ demande.email|escapejs }}.');">
+                {% csrf_token %}
+                <button type="submit"
+                        class="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3.5 font-bold text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-500/20">
+                  <span>✓</span>
+                  Accepter la demande
+                </button>
+              </form>
+
+              <form method="post"
+                    action="{% url 'recrutement:rh_demande_action' demande.pk 'refuser' %}"
+                    onsubmit="return confirm('Êtes-vous sûr de vouloir refuser cette demande ?');">
+                {% csrf_token %}
+                <button type="submit"
+                        class="flex w-full items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-3.5 font-bold text-red-700 transition hover:bg-red-50 focus:outline-none focus:ring-4 focus:ring-red-500/10 dark:border-red-900 dark:bg-slate-900 dark:text-red-300 dark:hover:bg-red-950">
+                  <span>✕</span>
+                  Refuser la demande
+                </button>
+              </form>
+            </div>
+
+            <div class="rounded-xl border border-blue-100 bg-blue-50 p-4 dark:border-blue-900 dark:bg-blue-950">
+              <p class="text-sm leading-relaxed text-blue-800 dark:text-blue-200">
+                <strong>À savoir :</strong> après acceptation, un compte Stagiaire sera créé automatiquement et un mot de passe temporaire sera envoyé à l'adresse e-mail du candidat.
+              </p>
+            </div>
+
+          {% elif demande.statut == 'ACCEPTEE' %}
+
+            <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-900 dark:bg-emerald-950">
+              <p class="font-bold text-emerald-800 dark:text-emerald-300">✓ Demande acceptée</p>
+              <p class="mt-2 text-sm leading-relaxed text-emerald-700 dark:text-emerald-200">
+                Cette demande a été traitée le {{ demande.date_derniere_modification|date:"j F Y" }}.
+              </p>
+            </div>
+
+            {% if demande.stagiaire %}
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider text-muted">Compte stagiaire</p>
+              <p class="mt-2 font-bold text-ink">{{ demande.stagiaire.utilisateur.nom_complet }}</p>
+              <span class="mt-2 inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+                <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+                {{ demande.stagiaire.utilisateur.get_statut_compte_display }}
+              </span>
+            </div>
+
+            <a href="{% url 'accounts:rh_liste' %}?q={{ demande.email|urlencode }}"
+               class="flex items-center justify-center gap-2 rounded-xl border border-brand px-4 py-3 font-semibold text-brand transition hover:bg-brand hover:text-white">
+              Voir le profil utilisateur
+              <span>↗</span>
+            </a>
+            {% endif %}
+
+            <div class="rounded-xl border border-blue-100 bg-blue-50 p-4 dark:border-blue-900 dark:bg-blue-950">
+              <p class="text-sm leading-relaxed text-blue-800 dark:text-blue-200">
+                Le candidat dispose désormais d'un compte Stagiaire pour accéder à son espace personnel.
+              </p>
+            </div>
+
+          {% elif demande.statut == 'REFUSEE' %}
+
+            <div class="rounded-xl border border-red-200 bg-red-50 p-4 dark:border-red-900 dark:bg-red-950">
+              <p class="font-bold text-red-800 dark:text-red-300">✕ Demande refusée</p>
+              <p class="mt-2 text-sm leading-relaxed text-red-700 dark:text-red-200">
+                Cette demande a été refusée le {{ demande.date_derniere_modification|date:"j F Y" }}.
+              </p>
+            </div>
+
+            <div class="rounded-xl bg-paper p-4 dark:bg-slate-800">
+              <p class="text-sm leading-relaxed text-muted">
+                Le dossier est conservé dans l'historique des candidatures. Aucun compte stagiaire n'a été créé à la suite de cette demande.
+              </p>
+            </div>
+
+          {% else %}
+
+            <div class="rounded-xl border border-line bg-paper p-4 dark:bg-slate-800">
+              <p class="font-bold text-ink">{{ demande.get_statut_display }}</p>
+              <p class="mt-2 text-sm text-muted">
+                Dernière mise à jour : {{ demande.date_derniere_modification|date:"j F Y" }}.
+              </p>
+            </div>
+
+          {% endif %}
+
+        </div>
+      </section>
+    </aside>
+
+  </div>
 </div>
+
 {% endblock %}

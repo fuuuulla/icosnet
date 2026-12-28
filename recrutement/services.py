@@ -29,12 +29,22 @@ def enregistrer_demande(donnees, session):
 # ----- Sessions -----
 
 def ouvrir_session(session):
-    if session.statut != SessionStage.Statut.EN_PREPARATION:
-        raise RegleMetierError("Seule une session en préparation peut être ouverte.")
-    if SessionStage.objects.filter(statut=SessionStage.Statut.OUVERTE).exclude(pk=session.pk).exists():
+    if session.statut == SessionStage.Statut.OUVERTE:
+        raise RegleMetierError("Cette session est déjà ouverte.")
+
+    if session.statut not in (
+        SessionStage.Statut.EN_PREPARATION,
+        SessionStage.Statut.CLOTUREE,
+    ):
+        raise RegleMetierError("Le statut de cette session ne permet pas son ouverture.")
+
+    if SessionStage.objects.filter(
+        statut=SessionStage.Statut.OUVERTE
+    ).exclude(pk=session.pk).exists():
         raise RegleMetierError(
             "Une autre session est déjà ouverte aux candidatures : clôturez-la d'abord."
         )
+
     session.statut = SessionStage.Statut.OUVERTE
     session.save(update_fields=["statut"])
 
