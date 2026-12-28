@@ -44,6 +44,8 @@ class ProjetStage(models.Model):
     encadrant = models.ForeignKey("accounts.Encadrant", on_delete=models.PROTECT, related_name="projets")
     titre = models.CharField(max_length=200)
     description = models.TextField()
+    objectifs = models.TextField(default="")
+    competences_requises = models.TextField("compétences requises", default="")
     statut = models.CharField(max_length=20, choices=Statut.choices, default=Statut.PROPOSE)
     capacite_accueil = models.PositiveSmallIntegerField(
         "capacité d'accueil", default=1, validators=[MinValueValidator(1)]

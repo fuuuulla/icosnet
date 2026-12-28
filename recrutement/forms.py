@@ -3,6 +3,7 @@ from django import forms
 from .models import DemandeStage, ProjetStage
 from .validators import valider_cv
 from .models import SessionStage
+from accounts.models import Encadrant
 
 CHAMP = (
     "mt-1.5 w-full rounded-md border border-line bg-white px-4 py-3 text-ink "
@@ -99,3 +100,82 @@ class SessionForm(forms.ModelForm):
         if debut and fin and fin < debut:
             self.add_error("date_fin", "La date de fin doit être postérieure à la date de début.")
         return donnees
+
+class ProfilEncadrantForm(forms.ModelForm):
+    class Meta:
+        model = Encadrant
+        fields = ["experience", "competences", "capacite_accueil"]
+        labels = {
+            "experience": "Expérience professionnelle",
+            "competences": "Compétences",
+            "capacite_accueil": "Capacité totale d'accueil",
+        }
+        widgets = {
+            "experience": forms.Textarea(attrs={
+                "rows": 4,
+                "class": CHAMP,
+                "placeholder": "Décrivez votre expérience professionnelle...",
+            }),
+            "competences": forms.Textarea(attrs={
+                "rows": 4,
+                "class": CHAMP,
+                "placeholder": "Vos compétences professionnelles...",
+            }),
+            "capacite_accueil": forms.NumberInput(attrs={
+                "class": CHAMP,
+                "min": 0,
+            }),
+        }
+
+
+class ProjetForm(forms.ModelForm):
+    class Meta:
+        model = ProjetStage
+        fields = [
+            "session",
+            "titre",
+            "description",
+            "objectifs",
+            "competences_requises",
+            "capacite_accueil",
+        ]
+        labels = {
+            "session": "Session de stage",
+            "titre": "Titre du projet",
+            "description": "Description",
+            "objectifs": "Objectifs du projet",
+            "competences_requises": "Compétences requises",
+            "capacite_accueil": "Nombre de stagiaires à accueillir",
+        }
+        widgets = {
+            "session": forms.Select(attrs={"class": CHAMP}),
+            "titre": forms.TextInput(attrs={
+                "class": CHAMP,
+                "placeholder": "Ex. : Développement d'une application web",
+            }),
+            "description": forms.Textarea(attrs={
+                "class": CHAMP,
+                "rows": 4,
+            }),
+            "objectifs": forms.Textarea(attrs={
+                "class": CHAMP,
+                "rows": 4,
+            }),
+            "competences_requises": forms.Textarea(attrs={
+                "class": CHAMP,
+                "rows": 4,
+            }),
+            "capacite_accueil": forms.NumberInput(attrs={
+                "class": CHAMP,
+                "min": 1,
+            }),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        sessions = SessionStage.objects.exclude(
+            statut=SessionStage.Statut.CLOTUREE
+        ).order_by("-date_debut")
+
+        self.fields["session"].queryset = sessions

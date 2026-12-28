@@ -1,0 +1,126 @@
+
+{% extends "encadrant/base_encadrant.html" %}
+
+{% block title %}
+  {% if projet %}Modifier le projet{% else %}Proposer un projet{% endif %} · Espace Encadrant
+{% endblock %}
+
+{% block encadrant_content %}
+
+<div class="space-y-6">
+
+  <!-- En-tête -->
+  <header>
+    <p class="text-sm font-semibold text-brand">Espace Encadrant</p>
+    <h1 class="mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+      {% if projet %}Modifier le projet{% else %}Proposer un projet{% endif %}
+    </h1>
+    <p class="mt-2 text-sm text-muted">
+      Décrivez votre projet afin de le soumettre à la validation du RH/Admin.
+    </p>
+  </header>
+
+  <!-- Information -->
+  {% if projet and projet.statut == "VALIDE" %}
+  <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-300">
+    La modification de ce projet le renverra au RH/Admin pour une nouvelle validation.
+  </div>
+  {% elif not projet %}
+  <div class="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-800 dark:border-blue-900 dark:bg-blue-950/30 dark:text-blue-300">
+    Votre projet sera enregistré avec le statut « Proposé » et devra être validé par le RH/Admin avant d'être visible aux candidats.
+  </div>
+  {% endif %}
+
+  <!-- Formulaire -->
+  <section class="rounded-2xl border border-line bg-white p-6 shadow-sm dark:bg-slate-900 sm:p-8">
+
+    <form method="post" class="space-y-6">
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300">
+          {{ form.non_field_errors }}
+        </div>
+      {% endif %}
+
+      <div>
+        <label for="{{ form.session.id_for_label }}" class="text-sm font-semibold text-ink">
+          Session de stage
+        </label>
+        {{ form.session }}
+        {% for erreur in form.session.errors %}
+          <p class="mt-1 text-sm text-red-600">{{ erreur }}</p>
+        {% endfor %}
+      </div>
+
+      <div>
+        <label for="{{ form.titre.id_for_label }}" class="text-sm font-semibold text-ink">
+          Titre du projet
+        </label>
+        {{ form.titre }}
+        {% for erreur in form.titre.errors %}
+          <p class="mt-1 text-sm text-red-600">{{ erreur }}</p>
+        {% endfor %}
+      </div>
+
+      <div>
+        <label for="{{ form.description.id_for_label }}" class="text-sm font-semibold text-ink">
+          Description du projet
+        </label>
+        {{ form.description }}
+        {% for erreur in form.description.errors %}
+          <p class="mt-1 text-sm text-red-600">{{ erreur }}</p>
+        {% endfor %}
+      </div>
+
+      <div>
+        <label for="{{ form.objectifs.id_for_label }}" class="text-sm font-semibold text-ink">
+          Objectifs du projet
+        </label>
+        {{ form.objectifs }}
+        {% for erreur in form.objectifs.errors %}
+          <p class="mt-1 text-sm text-red-600">{{ erreur }}</p>
+        {% endfor %}
+      </div>
+
+      <div>
+        <label for="{{ form.competences_requises.id_for_label }}" class="text-sm font-semibold text-ink">
+          Compétences requises
+        </label>
+        {{ form.competences_requises }}
+        {% for erreur in form.competences_requises.errors %}
+          <p class="mt-1 text-sm text-red-600">{{ erreur }}</p>
+        {% endfor %}
+      </div>
+
+      <div class="max-w-sm">
+        <label for="{{ form.capacite_accueil.id_for_label }}" class="text-sm font-semibold text-ink">
+          Nombre de stagiaires à accueillir
+        </label>
+        {{ form.capacite_accueil }}
+        {% for erreur in form.capacite_accueil.errors %}
+          <p class="mt-1 text-sm text-red-600">{{ erreur }}</p>
+        {% endfor %}
+        <p class="mt-1 text-xs text-muted">
+          Cette capacité sera déduite de votre capacité totale d'accueil.
+        </p>
+      </div>
+
+      <div class="flex flex-col-reverse gap-3 border-t border-line pt-5 sm:flex-row sm:justify-end">
+        <a href="{% if projet %}{% url 'recrutement:encadrant_projet_detail' projet.pk %}{% else %}{% url 'recrutement:encadrant_projets' %}{% endif %}"
+           class="inline-flex items-center justify-center rounded-lg border border-line px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-paper dark:hover:bg-slate-800">
+          Annuler
+        </a>
+
+        <button type="submit"
+                class="inline-flex items-center justify-center rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-dark">
+          {% if projet %}Enregistrer les modifications{% else %}Soumettre le projet{% endif %}
+        </button>
+      </div>
+
+    </form>
+  </section>
+
+</div>
+
+{% endblock %}

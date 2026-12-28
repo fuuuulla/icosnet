@@ -14,7 +14,7 @@ from core.decorators import role_requis
 
 from . import services
 from .forms import SessionForm
-from .models import DemandeStage, SessionStage, Voeu
+from .models import DemandeStage, ProjetStage, SessionStage, Voeu
 
 RH = Utilisateur.Role.RH_ADMIN
 
@@ -174,3 +174,30 @@ def demande_action(request, pk, action):
     except IntegrityError:
         messages.error(request, "Ce stagiaire a déjà une demande acceptée pour cette session.")
     return redirect("recrutement:rh_demande", pk=pk)
+
+@role_requis(RH)
+def projets_liste(request):
+    sessions = list(SessionStage.objects.all())
+
+    param = request.GET.get("session", "tous")
+
+    if param.isdigit() and any(s.pk == int(param) for s in sessions):
+        session_choisie = int(param)
+    else:
+        session_choisie = None
+
+    projets = (
+        ProjetStage.objects.all()
+        .select_related("session", "encadrant__utilisateur")
+        .annotate(nb_voeux=Count("voeux", distinct=True))
+        .order_by("-pk")
+    )
+
+    if session_choisie:
+        projets = projets.filter(session_id=session_choisie)
+
+    return render(request, "rh/projets_liste.html", {
+        "projets": projets,
+        "sessions": sessions,
+        "session_choisie": session_choisie,
+    })

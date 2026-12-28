@@ -1,0 +1,89 @@
+
+{% extends "encadrant/base_encadrant.html" %}
+
+{% block title %}Mon profil · Espace Encadrant{% endblock %}
+
+{% block encadrant_content %}
+
+<div class="space-y-6">
+
+  <!-- En-tête -->
+  <header>
+    <p class="text-sm font-semibold text-brand">Espace Encadrant</p>
+    <h1 class="mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+      Mon profil professionnel
+    </h1>
+    <p class="mt-2 text-sm text-muted">
+      Renseignez vos informations professionnelles et votre capacité d'accueil.
+    </p>
+  </header>
+
+  <!-- Formulaire -->
+  <section class="rounded-2xl border border-line bg-white p-6 shadow-sm dark:bg-slate-900 sm:p-8">
+
+    <form method="post" class="space-y-6">
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300">
+          {{ form.non_field_errors }}
+        </div>
+      {% endif %}
+
+      <div>
+        <label for="{{ form.experience.id_for_label }}" class="text-sm font-semibold text-ink">
+          Expérience professionnelle
+        </label>
+        {{ form.experience }}
+        {% for erreur in form.experience.errors %}
+          <p class="mt-1 text-sm text-red-600">{{ erreur }}</p>
+        {% endfor %}
+        <p class="mt-1 text-xs text-muted">
+          Décrivez votre parcours et vos expériences professionnelles.
+        </p>
+      </div>
+
+      <div>
+        <label for="{{ form.competences.id_for_label }}" class="text-sm font-semibold text-ink">
+          Compétences professionnelles
+        </label>
+        {{ form.competences }}
+        {% for erreur in form.competences.errors %}
+          <p class="mt-1 text-sm text-red-600">{{ erreur }}</p>
+        {% endfor %}
+        <p class="mt-1 text-xs text-muted">
+          Indiquez les domaines techniques et les compétences que vous maîtrisez.
+        </p>
+      </div>
+
+      <div class="max-w-sm">
+        <label for="{{ form.capacite_accueil.id_for_label }}" class="text-sm font-semibold text-ink">
+          Capacité totale d'accueil
+        </label>
+        {{ form.capacite_accueil }}
+        {% for erreur in form.capacite_accueil.errors %}
+          <p class="mt-1 text-sm text-red-600">{{ erreur }}</p>
+        {% endfor %}
+        <p class="mt-1 text-xs text-muted">
+          Nombre maximal de stagiaires que vous pouvez encadrer au total.
+        </p>
+      </div>
+
+      <div class="flex flex-col-reverse gap-3 border-t border-line pt-5 sm:flex-row sm:justify-end">
+        <a href="{% url 'core:dashboard_encadrant' %}"
+           class="inline-flex items-center justify-center rounded-lg border border-line px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-paper dark:hover:bg-slate-800">
+          Retour
+        </a>
+
+        <button type="submit"
+                class="inline-flex items-center justify-center rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-dark">
+          Enregistrer mon profil
+        </button>
+      </div>
+
+    </form>
+  </section>
+
+</div>
+
+{% endblock %}

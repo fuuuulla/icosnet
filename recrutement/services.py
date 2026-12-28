@@ -5,6 +5,7 @@ from accounts.models import Stagiaire, Utilisateur
 from accounts.services import RegleMetierError, creer_utilisateur
 
 from .models import DemandeStage, SessionStage, Voeu
+from .models import ProjetStage  # à fusionner avec l'import existant de .models
 
 
 @transaction.atomic
@@ -110,3 +111,79 @@ def refuser_demande(demande):
         raise RegleMetierError("Cette demande a déjà été traitée.")
     demande.statut = DemandeStage.Statut.REFUSEE
     demande.save()
+
+# ----- Projets -----
+
+def verifier_modifiable(projet):
+    if projet.statut == ProjetStage.Statut.ARCHIVE:
+        raise RegleMetierError("Ce projet est archivé : il ne peut plus être modifié.")
+    if projet.voeux.exists():
+        raise RegleMetierError(
+            "Des candidats ont déjà choisi ce projet : il ne peut plus être modifié. "
+            "Contactez le RH si une correction est nécessaire."
+        )
+
+
+def enregistrer_projet(form, encadrant):
+    """Crée ou modifie un projet directement disponible aux candidatures."""
+
+    projet = form.save(commit=False)
+
+    autres_projets = ProjetStage.objects.filter(
+        encadrant=encadrant
+    ).exclude(
+        statut=ProjetStage.Statut.ARCHIVE
+    )
+
+    if projet.pk:
+        autres_projets = autres_projets.exclude(pk=projet.pk)
+
+    capacite_utilisee = sum(
+        autres_projets.values_list("capacite_accueil", flat=True)
+    )
+
+    capacite_totale = capacite_utilisee + projet.capacite_accueil
+
+    if capacite_totale > encadrant.capacite_accueil:
+        raise RegleMetierError(
+            f"La capacité totale de vos projets ({capacite_totale}) "
+            f"dépasse votre capacité d'accueil ({encadrant.capacite_accueil}). "
+            f"Capacité encore disponible : "
+            f"{max(0, encadrant.capacite_accueil - capacite_utilisee)}."
+        )
+
+    if projet.pk is None:
+        projet.encadrant = encadrant
+
+    projet.statut = ProjetStage.Statut.VALIDE
+    projet.save()
+
+    return projet, False
+
+
+def supprimer_projet(projet):
+    if projet.voeux.exists():
+        raise RegleMetierError(
+            "Des candidats ont déjà choisi ce projet : il ne peut pas être supprimé. "
+            "Contactez le RH pour l'archiver."
+        )
+    try:
+        projet.delete()
+    except ProtectedError:
+        raise RegleMetierError("Ce projet est déjà utilisé : il ne peut pas être supprimé.")
+
+
+def valider_projet(projet):
+    if projet.statut != ProjetStage.Statut.PROPOSE:
+        raise RegleMetierError("Seul un projet « Proposé » peut être validé.")
+    if projet.session.statut == SessionStage.Statut.CLOTUREE:
+        raise RegleMetierError("La session de ce projet est clôturée : il ne peut plus être validé.")
+    projet.statut = ProjetStage.Statut.VALIDE
+    projet.save(update_fields=["statut"])
+
+
+def archiver_projet(projet):
+    if projet.statut == ProjetStage.Statut.ARCHIVE:
+        raise RegleMetierError("Ce projet est déjà archivé.")
+    projet.statut = ProjetStage.Statut.ARCHIVE
+    projet.save(update_fields=["statut"])
