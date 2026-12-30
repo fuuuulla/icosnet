@@ -20,8 +20,8 @@ def deposer(request):
         return render(request, "recrutement/deposer.html", {"campagne": None})
 
     projets = ProjetStage.objects.filter(
-        session=campagne, statut=ProjetStage.Statut.VALIDE
-    ).order_by("titre")
+    session=campagne
+).order_by("titre")
 
     if request.method == "POST":
         form = DemandeForm(request.POST, request.FILES, session=campagne)

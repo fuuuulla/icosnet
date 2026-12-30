@@ -20,13 +20,8 @@ class SessionStageAdmin(admin.ModelAdmin):
 
 @admin.register(ProjetStage)
 class ProjetStageAdmin(admin.ModelAdmin):
-    list_display = ("titre", "session", "encadrant", "statut", "capacite_accueil")
-    list_filter = ("session", "statut")
-    actions = ["valider"]
-
-    @admin.action(description="Valider (ouvrir aux candidatures)")
-    def valider(self, request, queryset):
-        queryset.update(statut=ProjetStage.Statut.VALIDE)
+    list_display = ("titre", "session", "encadrant", "capacite_accueil")
+    list_filter = ("session",)
 
 
 class VoeuInline(admin.TabularInline):

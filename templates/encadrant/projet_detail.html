@@ -25,26 +25,12 @@
     </a>
   </header>
 
-  <!-- Statut et informations générales -->
-  <section class="rounded-2xl border border-line bg-white p-6 shadow-sm dark:bg-slate-900 sm:p-8">
+  <!-- Informations générales -->
+<section class="rounded-2xl border border-line bg-white p-6 shadow-sm dark:bg-slate-900 sm:p-8">
 
-    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-5">
-      <h2 class="text-lg font-bold text-ink">Informations générales</h2>
-
-      {% if projet.statut == "PROPOSE" %}
-        <span class="rounded-full bg-amber-100 px-3 py-1.5 text-xs font-semibold text-amber-800 dark:bg-amber-950/50 dark:text-amber-300">
-          En attente de validation
-        </span>
-      {% elif projet.statut == "VALIDE" %}
-        <span class="rounded-full bg-emerald-100 px-3 py-1.5 text-xs font-semibold text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">
-          Validé
-        </span>
-      {% else %}
-        <span class="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-          Archivé
-        </span>
-      {% endif %}
-    </div>
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-5">
+    <h2 class="text-lg font-bold text-ink">Informations générales</h2>
+  </div>
 
     <dl class="mt-5 grid gap-5 sm:grid-cols-2">
 
@@ -105,37 +91,35 @@
   <section class="flex flex-col gap-3 rounded-2xl border border-line bg-white p-5 shadow-sm dark:bg-slate-900 sm:flex-row sm:items-center sm:justify-between sm:p-6">
 
     <p class="text-sm text-muted">
-      {% if projet.statut == "ARCHIVE" %}
-        Ce projet est archivé et ne peut plus être modifié.
-      {% elif projet.nb_voeux > 0 %}
-        Des candidats ont déjà choisi ce projet : la modification et la suppression sont bloquées.
-      {% elif projet.session.statut == "CLOTUREE" %}
-        La session est clôturée : ce projet ne peut plus être modifié.
-      {% else %}
-        Vous pouvez modifier ou supprimer cette proposition tant qu'aucun candidat ne l'a choisie.
-      {% endif %}
-    </p>
+  {% if projet.nb_voeux > 0 %}
+    Des candidats ont déjà choisi ce projet : la modification et la suppression sont bloquées.
+  {% elif projet.session.statut == "CLOTUREE" %}
+    La session est clôturée : ce projet ne peut plus être modifié.
+  {% else %}
+    Vous pouvez modifier ou supprimer ce projet tant qu'aucun candidat ne l'a choisi.
+  {% endif %}
+</p>
 
-    {% if projet.statut != "ARCHIVE" and projet.nb_voeux == 0 and projet.session.statut != "CLOTUREE" %}
-    <div class="flex flex-wrap gap-2">
+{% if projet.nb_voeux == 0 and projet.session.statut != "CLOTUREE" %}
+<div class="flex flex-wrap gap-2">
 
-      <a href="{% url 'recrutement:encadrant_projet_modifier' projet.pk %}"
-         class="inline-flex items-center justify-center rounded-lg border border-line px-4 py-2.5 text-sm font-semibold text-ink transition hover:border-brand hover:text-brand">
-        Modifier
-      </a>
+  <a href="{% url 'recrutement:encadrant_projet_modifier' projet.pk %}"
+     class="inline-flex items-center justify-center rounded-lg border border-line px-4 py-2.5 text-sm font-semibold text-ink transition hover:border-brand hover:text-brand">
+    Modifier
+  </a>
 
-      <form method="post"
-            action="{% url 'recrutement:encadrant_projet_supprimer' projet.pk %}"
-            onsubmit="return confirm('Voulez-vous vraiment supprimer ce projet ?');">
-        {% csrf_token %}
-        <button type="submit"
-                class="inline-flex items-center justify-center rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700">
-          Supprimer
-        </button>
-      </form>
+  <form method="post"
+        action="{% url 'recrutement:encadrant_projet_supprimer' projet.pk %}"
+        onsubmit="return confirm('Voulez-vous vraiment supprimer ce projet ?');">
+    {% csrf_token %}
+    <button type="submit"
+            class="inline-flex items-center justify-center rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700">
+      Supprimer
+    </button>
+  </form>
 
-    </div>
-    {% endif %}
+</div>
+{% endif %}
 
   </section>
 

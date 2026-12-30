@@ -1,10 +1,10 @@
 from django.db.models import Count
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
-from recrutement.models import DemandeStage
-from accounts.models import Encadrant, Utilisateur
-from recrutement.models import DemandeStage, ProjetStage
+from django.urls import reverse
 
+from accounts.models import Encadrant, Utilisateur
+from recrutement.models import DemandeStage, ProjetStage, SessionStage
 
 from .decorators import role_requis
 
@@ -27,41 +27,84 @@ def aiguillage(request):
     return redirect(CIBLES[request.user.role])
 
 
+
 @role_requis(Role.RH_ADMIN)
 def dashboard_rh(request):
     Statut = Utilisateur.Statut
-    comptes = dict(Utilisateur.objects.values_list("statut_compte").annotate(n=Count("pk")))
+
+    comptes = {
+        ligne["statut_compte"]: ligne["nombre"]
+        for ligne in Utilisateur.objects.values("statut_compte").annotate(
+            nombre=Count("pk")
+        )
+    }
+
+    total = sum(comptes.values())
 
     styles = [
-        (Statut.ACTIF, "Actifs", "bg-emerald-600"),
-        (Statut.EN_ATTENTE, "En attente", "bg-amber-400"),
-        (Statut.SUSPENDU, "Suspendus", "bg-orange-600"),
-        (Statut.DESACTIVE, "Désactivés", "bg-slate-400"),
+        (Statut.ACTIF, "Actifs", "bg-emerald-600", "#059669"),
+        (Statut.EN_ATTENTE, "En attente", "bg-amber-400", "#FBBF24"),
+        (Statut.SUSPENDU, "Suspendus", "bg-orange-600", "#EA580C"),
+        (Statut.DESACTIVE, "Désactivés", "bg-slate-400", "#94A3B8"),
     ]
 
-    repartition = [
-        {"libelle": libelle, "nombre": comptes.get(code, 0), "couleur": couleur}
-        for code, libelle, couleur in styles
-    ]
+    repartition = []
+    offset = 0
 
-    en_attente = Utilisateur.objects.filter(
-        statut_compte=Statut.EN_ATTENTE
-    ).order_by("-date_joined")
+    for code, libelle, classe, couleur in styles:
+        nombre = comptes.get(code, 0)
+        pourcentage = nombre * 100 / total if total else 0
 
-    projets_attente = ProjetStage.objects.filter(
-        statut=ProjetStage.Statut.PROPOSE
+        repartition.append({
+            "libelle": libelle,
+            "nombre": nombre,
+            "classe": classe,
+            "couleur": couleur,
+            "pct": pourcentage,
+            "offset": offset,
+            "reste": 100 - pourcentage,
+        })
+
+        offset += pourcentage
+
+    demandes_attente = DemandeStage.objects.filter(
+        statut=DemandeStage.Statut.EN_ATTENTE_EXAMEN
     ).count()
 
+    comptes_attente = comptes.get(Statut.EN_ATTENTE, 0)
+
+    a_traiter = [
+        {
+            "libelle": "Demandes à examiner",
+            "icone": "demandes",
+            "nombre": demandes_attente,
+            "url": reverse("recrutement:rh_demandes")
+            + "?statut=EN_ATTENTE_EXAMEN",
+        },
+        {
+            "libelle": "Comptes en attente",
+            "icone": "users",
+            "nombre": comptes_attente,
+            "url": reverse("accounts:rh_liste") + "?statut=EN_ATTENTE",
+        },
+    ]
+
     return render(request, "rh/dashboard.html", {
-        "total": sum(comptes.values()),
+        "total": total,
         "repartition": repartition,
-        "en_attente": en_attente[:5],
-        "en_attente_total": comptes.get(Statut.EN_ATTENTE, 0),
-        "demandes_attente": DemandeStage.objects.filter(
-            statut=DemandeStage.Statut.EN_ATTENTE_EXAMEN
-        ).count(),
-        "projets_attente": projets_attente,
+        "a_traiter": a_traiter,
+        "total_a_traiter": sum(
+            element["nombre"] for element in a_traiter
+        ),
+        "en_attente": Utilisateur.objects.filter(
+            statut_compte=Statut.EN_ATTENTE
+        ).order_by("-date_joined")[:5],
+        "en_attente_total": comptes_attente,
+        "session_ouverte": SessionStage.objects.filter(
+            statut=SessionStage.Statut.OUVERTE
+        ).first(),
     })
+
 @role_requis(Role.ENCADRANT)
 def dashboard_encadrant(request):
     profil, _ = Encadrant.objects.get_or_create(
@@ -77,17 +120,8 @@ def dashboard_encadrant(request):
     )
 
     statistiques = {
-        "total": projets.count(),
-        "proposes": projets.filter(
-            statut=ProjetStage.Statut.PROPOSE
-        ).count(),
-        "valides": projets.filter(
-            statut=ProjetStage.Statut.VALIDE
-        ).count(),
-        "archives": projets.filter(
-            statut=ProjetStage.Statut.ARCHIVE
-        ).count(),
-    }
+    "total": projets.count(),
+}
 
     profil_complet = (
         bool(profil.experience.strip())

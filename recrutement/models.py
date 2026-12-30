@@ -1,4 +1,3 @@
-
 import uuid
 
 from django.core.validators import MaxValueValidator, MinValueValidator
@@ -34,11 +33,6 @@ class SessionStage(models.Model):
 
 
 class ProjetStage(models.Model):
-    class Statut(models.TextChoices):
-        PROPOSE = "PROPOSE", "Proposé (en attente de validation)"
-        VALIDE = "VALIDE", "Validé (ouvert aux candidatures)"
-        ARCHIVE = "ARCHIVE", "Archivé"
-
     # RG8 : un projet = une session + un encadrant responsable
     session = models.ForeignKey(SessionStage, on_delete=models.PROTECT, related_name="projets")
     encadrant = models.ForeignKey("accounts.Encadrant", on_delete=models.PROTECT, related_name="projets")
@@ -46,7 +40,6 @@ class ProjetStage(models.Model):
     description = models.TextField()
     objectifs = models.TextField(default="")
     competences_requises = models.TextField("compétences requises", default="")
-    statut = models.CharField(max_length=20, choices=Statut.choices, default=Statut.PROPOSE)
     capacite_accueil = models.PositiveSmallIntegerField(
         "capacité d'accueil", default=1, validators=[MinValueValidator(1)]
     )

@@ -115,12 +115,9 @@ def refuser_demande(demande):
 # ----- Projets -----
 
 def verifier_modifiable(projet):
-    if projet.statut == ProjetStage.Statut.ARCHIVE:
-        raise RegleMetierError("Ce projet est archivé : il ne peut plus être modifié.")
     if projet.voeux.exists():
         raise RegleMetierError(
-            "Des candidats ont déjà choisi ce projet : il ne peut plus être modifié. "
-            "Contactez le RH si une correction est nécessaire."
+            "Des candidats ont déjà choisi ce projet : il ne peut plus être modifié."
         )
 
 
@@ -131,8 +128,6 @@ def enregistrer_projet(form, encadrant):
 
     autres_projets = ProjetStage.objects.filter(
         encadrant=encadrant
-    ).exclude(
-        statut=ProjetStage.Statut.ARCHIVE
     )
 
     if projet.pk:
@@ -155,7 +150,6 @@ def enregistrer_projet(form, encadrant):
     if projet.pk is None:
         projet.encadrant = encadrant
 
-    projet.statut = ProjetStage.Statut.VALIDE
     projet.save()
 
     return projet, False
@@ -164,26 +158,12 @@ def enregistrer_projet(form, encadrant):
 def supprimer_projet(projet):
     if projet.voeux.exists():
         raise RegleMetierError(
-            "Des candidats ont déjà choisi ce projet : il ne peut pas être supprimé. "
-            "Contactez le RH pour l'archiver."
+            "Des candidats ont déjà choisi ce projet : il ne peut pas être supprimé."
         )
+
     try:
         projet.delete()
     except ProtectedError:
-        raise RegleMetierError("Ce projet est déjà utilisé : il ne peut pas être supprimé.")
-
-
-def valider_projet(projet):
-    if projet.statut != ProjetStage.Statut.PROPOSE:
-        raise RegleMetierError("Seul un projet « Proposé » peut être validé.")
-    if projet.session.statut == SessionStage.Statut.CLOTUREE:
-        raise RegleMetierError("La session de ce projet est clôturée : il ne peut plus être validé.")
-    projet.statut = ProjetStage.Statut.VALIDE
-    projet.save(update_fields=["statut"])
-
-
-def archiver_projet(projet):
-    if projet.statut == ProjetStage.Statut.ARCHIVE:
-        raise RegleMetierError("Ce projet est déjà archivé.")
-    projet.statut = ProjetStage.Statut.ARCHIVE
-    projet.save(update_fields=["statut"])
+        raise RegleMetierError(
+            "Ce projet est déjà utilisé : il ne peut pas être supprimé."
+        )

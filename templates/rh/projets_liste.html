@@ -68,17 +68,16 @@
     <!-- Tableau des projets -->
     <div class="mt-7 overflow-hidden rounded-xl border border-line dark:border-slate-700">
 
-      <div class="overflow-x-auto">
-        <table class="w-full min-w-[850px] border-collapse text-left">
+      <div class="w-full">
+        <table class="w-full table-fixed border-collapse text-left">
 
           <thead class="bg-slate-50 dark:bg-slate-800">
             <tr class="text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300">
-              <th class="px-4 py-4">Projet</th>
-              <th class="px-4 py-4">Encadrant</th>
-              <th class="px-4 py-4">Session</th>
-              <th class="px-4 py-4 text-center">Capacité</th>
-              <th class="px-4 py-4 text-center">Vœux</th>
-              <th class="px-4 py-4">Statut</th>
+              <th class="w-[30%] px-2 py-4 text-xs">Projet</th>
+              <th class="w-[17%] px-2 py-4 text-xs">Encadrant</th>
+              <th class="w-[14%] px-2 py-4 text-xs">Session</th>
+              <th class="w-[11%] px-2 py-4 text-center text-xs">Capacité</th>
+              <th class="w-[8%] px-2 py-4 text-center text-xs">Vœux</th>
             </tr>
           </thead>
 
@@ -90,7 +89,7 @@
 
                 <!-- Projet -->
                 <td class="px-4 py-4">
-                  <p class="font-semibold text-slate-900 dark:text-white">
+                  <p class="break-words text-sm font-semibold text-slate-900 dark:text-white">
                     {{ projet.titre }}
                   </p>
                   <p class="mt-1 max-w-xs text-xs text-slate-500 dark:text-slate-400 line-clamp-2">
@@ -126,31 +125,6 @@
                 <td class="px-4 py-4 text-center">
                   <span class="inline-flex min-w-8 items-center justify-center rounded-full bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-700 dark:bg-blue-950 dark:text-blue-300">
                     {{ projet.nb_voeux }}
-                  </span>
-                </td>
-
-                <!-- Statut -->
-                <td class="px-4 py-4">
-                  <span class="inline-flex items-center gap-2 rounded-full px-2.5 py-1.5 text-xs font-semibold
-                    {% if projet.statut == 'PROPOSE' %}
-                      bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300
-                    {% elif projet.statut == 'VALIDE' %}
-                      bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300
-                    {% else %}
-                      bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300
-                    {% endif %}">
-
-                    <span class="h-2 w-2 rounded-full
-                      {% if projet.statut == 'PROPOSE' %}
-                        bg-amber-500
-                      {% elif projet.statut == 'VALIDE' %}
-                        bg-emerald-500
-                      {% else %}
-                        bg-slate-400
-                      {% endif %}">
-                    </span>
-
-                    {{ projet.get_statut_display }}
                   </span>
                 </td>
               </tr>

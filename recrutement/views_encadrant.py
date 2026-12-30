@@ -24,9 +24,21 @@ def _profil_encadrant(request):
 
 # ---------- Profil Encadrant ----------
 
+
 @role_requis(ENC)
 def profil_encadrant(request):
     profil = _profil_encadrant(request)
+
+    profil_renseigne = (
+        bool(profil.experience.strip())
+        and bool(profil.competences.strip())
+        and profil.capacite_accueil > 0
+    )
+
+    mode_modification = (
+        request.GET.get("modifier") == "1"
+        or not profil_renseigne
+    )
 
     form = ProfilEncadrantForm(
         request.POST or None,
@@ -41,11 +53,19 @@ def profil_encadrant(request):
         )
         return redirect("recrutement:encadrant_profil")
 
+    if request.method == "POST":
+        mode_modification = True
+
     return render(
         request,
         "encadrant/profil.html",
-        {"form": form, "profil": profil},
+        {
+            "form": form,
+            "profil": profil,
+            "mode_modification": mode_modification,
+        }
     )
+
 
 
 # ---------- Liste des projets ----------

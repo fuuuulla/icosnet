@@ -1,63 +1,90 @@
 {% extends "base.html" %}
 
 {% block content %}
+<style>
+  .rh-fond {
+    background:
+      radial-gradient(60rem 28rem at 92% -4%, rgba(0, 72, 255, .08), transparent 65%),
+      radial-gradient(38rem 26rem at -4% 100%, rgba(0, 72, 255, .06), transparent 60%);
+  }
+  html.dark .rh-fond {
+    background:
+      radial-gradient(60rem 28rem at 92% -4%, rgba(0, 72, 255, .16), transparent 65%),
+      radial-gradient(38rem 26rem at -4% 100%, rgba(0, 72, 255, .10), transparent 60%);
+  }
+
+  /* Menu latéral */
+  .rh-lien {
+    position: relative; display: flex; align-items: center; gap: .75rem;
+    padding: .62rem .9rem; border-radius: .75rem;
+    font-size: .95rem; font-weight: 500; white-space: nowrap;
+    color: var(--color-muted); transition: background .15s, color .15s;
+  }
+  .rh-lien:hover { background: rgba(0, 72, 255, .06); color: var(--color-ink); }
+  .rh-lien[aria-current="page"] {
+    background: #fff; color: #0048FF; font-weight: 600;
+    box-shadow: 0 1px 2px rgba(10, 22, 51, .06), 0 10px 24px -12px rgba(0, 72, 255, .4);
+  }
+  .rh-lien[aria-current="page"]::before {
+    content: ""; position: absolute; left: 0; top: .55rem; bottom: .55rem;
+    width: 3px; border-radius: 0 3px 3px 0; background: #0048FF;
+  }
+  html.dark .rh-lien[aria-current="page"] { background: #16223F; color: #7FA0FF; box-shadow: none; }
+  html.dark .rh-lien[aria-current="page"]::before { background: #7FA0FF; }
+  .rh-lien.bientot { color: #94A3B8; cursor: default; }
+  .rh-lien.bientot:hover { background: none; color: #94A3B8; }
+  .rh-puce { margin-left: .15rem; padding: .08rem .5rem; border-radius: 999px; font-size: .68rem; font-weight: 500; background: rgba(100, 116, 139, .14); }
+</style>
+
 {% with chemin=request.path %}
-<div class="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[12rem_1fr] lg:gap-16 lg:py-14">
+{% url 'recrutement:rh_projets' as url_projets %}
+<div class="rh-fond">
+  <div class="mx-auto grid max-w-7xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[15.5rem_1fr] lg:gap-14 lg:py-12">
 
-  <aside>
-    <p class="hidden text-sm font-semibold text-muted lg:block">Espace RH</p>
-    <nav aria-label="Espace RH" class="lg:mt-4">
-      <ul class="relative flex gap-6 overflow-x-auto lg:block lg:space-y-1 lg:overflow-visible
-                 lg:before:absolute lg:before:bottom-4 lg:before:left-[7px] lg:before:top-4 lg:before:w-px lg:before:bg-line">
+    <aside class="lg:sticky lg:top-24 lg:self-start">
+      <p class="hidden px-3 text-sm font-semibold text-muted lg:block">Espace RH</p>
 
-        <li>
-          <a href="{% url 'core:dashboard_rh' %}"
-             class="group relative flex items-center gap-3 whitespace-nowrap py-2 {% if chemin == '/espace-rh/' %}font-semibold text-ink{% else %}text-muted hover:text-ink{% endif %}">
-            <span class="relative z-10 hidden h-4 w-4 shrink-0 rounded-full border-2 lg:block {% if chemin == '/espace-rh/' %}border-brand bg-brand{% else %}border-slate-300 bg-paper group-hover:border-brand{% endif %}"></span>
-            Tableau de bord
-          </a>
-        </li>
+      <nav aria-label="Espace RH" class="lg:mt-3">
+        <ul class="flex gap-1 overflow-x-auto pb-1 lg:block lg:space-y-1 lg:overflow-visible lg:pb-0">
 
-        <li>
-          <a href="{% url 'accounts:rh_liste' %}"
-             class="group relative flex items-center gap-3 whitespace-nowrap py-2 {% if '/espace-rh/utilisateurs/' in chemin %}font-semibold text-ink{% else %}text-muted hover:text-ink{% endif %}">
-            <span class="relative z-10 hidden h-4 w-4 shrink-0 rounded-full border-2 lg:block {% if '/espace-rh/utilisateurs/' in chemin %}border-brand bg-brand{% else %}border-slate-300 bg-paper group-hover:border-brand{% endif %}"></span>
-            Utilisateurs
-          </a>
-        </li>
+          <li><a href="{% url 'core:dashboard_rh' %}" class="rh-lien" {% if chemin == '/espace-rh/' %}aria-current="page"{% endif %}>
+            {% include "rh/_icone.html" with nom="home" classe="h-5 w-5 shrink-0" %} Tableau de bord</a></li>
 
-        <!-- Rubriques à venir -->
-                <li>
-          <a href="{% url 'recrutement:rh_sessions' %}"
-             class="group relative flex items-center gap-3 whitespace-nowrap py-2 {% if '/espace-rh/sessions/' in chemin %}font-semibold text-ink{% else %}text-muted hover:text-ink{% endif %}">
-            <span class="relative z-10 hidden h-4 w-4 shrink-0 rounded-full border-2 lg:block {% if '/espace-rh/sessions/' in chemin %}border-brand bg-brand{% else %}border-slate-300 bg-paper group-hover:border-brand{% endif %}"></span>
-            Sessions
-          </a>
-        </li>
+          <li><a href="{% url 'accounts:rh_liste' %}" class="rh-lien" {% if '/espace-rh/utilisateurs/' in chemin %}aria-current="page"{% endif %}>
+            {% include "rh/_icone.html" with nom="users" classe="h-5 w-5 shrink-0" %} Utilisateurs</a></li>
 
-        <li>
-          <a href="{% url 'recrutement:rh_demandes' %}"
-             class="group relative flex items-center gap-3 whitespace-nowrap py-2 {% if '/espace-rh/demandes/' in chemin %}font-semibold text-ink{% else %}text-muted hover:text-ink{% endif %}">
-            <span class="relative z-10 hidden h-4 w-4 shrink-0 rounded-full border-2 lg:block {% if '/espace-rh/demandes/' in chemin %}border-brand bg-brand{% else %}border-slate-300 bg-paper group-hover:border-brand{% endif %}"></span>
-            Demandes
-          </a>
-        </li>
-        <li>
-  <a href="{% url 'recrutement:rh_projets' %}"
-     class="group relative flex items-center gap-3 whitespace-nowrap py-2 {% if '/espace-rh/projets/' in chemin %}font-semibold text-ink{% else %}text-muted hover:text-ink{% endif %}">
-    <span class="relative z-10 hidden h-4 w-4 shrink-0 rounded-full border-2 lg:block {% if '/espace-rh/projets/' in chemin %}border-brand bg-brand{% else %}border-slate-300 bg-paper group-hover:border-brand{% endif %}"></span>
-    Projets
-  </a>
-</li>
-        <li class="hidden items-center gap-3 py-2 text-slate-400 lg:flex">
-          <span class="relative z-10 h-4 w-4 shrink-0 rounded-full border-2 border-dashed border-slate-300 bg-paper"></span>
-          Affectations <span class="text-xs">bientôt</span>
-        </li>
-      </ul>
-    </nav>
-  </aside>
+          <li><a href="{% url 'recrutement:rh_sessions' %}" class="rh-lien" {% if '/espace-rh/sessions/' in chemin %}aria-current="page"{% endif %}>
+            {% include "rh/_icone.html" with nom="horloge" classe="h-5 w-5 shrink-0" %} Sessions</a></li>
 
-  <div class="min-w-0">{% block rh_content %}{% endblock %}</div>
+          <li><a href="{% url 'recrutement:rh_demandes' %}" class="rh-lien" {% if '/espace-rh/demandes/' in chemin %}aria-current="page"{% endif %}>
+            {% include "rh/_icone.html" with nom="demandes" classe="h-5 w-5 shrink-0" %} Demandes</a></li>
+
+          <li>
+            {% if url_projets %}
+            <a href="{{ url_projets }}" class="rh-lien" {% if '/espace-rh/projets/' in chemin %}aria-current="page"{% endif %}>
+              {% include "rh/_icone.html" with nom="dossier" classe="h-5 w-5 shrink-0" %} Projets</a>
+            {% else %}
+            <span class="rh-lien bientot">{% include "rh/_icone.html" with nom="dossier" classe="h-5 w-5 shrink-0" %} Projets <span class="rh-puce">bientôt</span></span>
+            {% endif %}
+          </li>
+
+          <li><span class="rh-lien bientot">{% include "rh/_icone.html" with nom="cercle" classe="h-5 w-5 shrink-0" %} Affectations <span class="rh-puce">bientôt</span></span></li>
+        </ul>
+      </nav>
+
+      <div class="mt-8 hidden border-t border-line pt-5 lg:block">
+        <div class="flex items-center gap-3 px-1">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-semibold text-white">{{ user.prenom|first|upper }}{{ user.nom|first|upper }}</span>
+          <div class="min-w-0">
+            <p class="truncate text-sm font-semibold">{{ user.nom_complet }}</p>
+            <p class="text-xs text-muted">RH / Administrateur</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="min-w-0">{% block rh_content %}{% endblock %}</div>
+  </div>
 </div>
 {% endwith %}
 {% endblock %}

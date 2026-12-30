@@ -7,120 +7,219 @@
 
 {% block encadrant_content %}
 
-<div class="space-y-6">
+<div class="mx-auto max-w-6xl space-y-7">
 
   <!-- En-tête -->
-  <header>
-    <p class="text-sm font-semibold text-brand">Espace Encadrant</p>
-    <h1 class="mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-      {% if projet %}Modifier le projet{% else %}Proposer un projet{% endif %}
-    </h1>
-    <p class="mt-2 text-sm text-muted">
-      Décrivez votre projet afin de le soumettre à la validation du RH/Admin.
-    </p>
+  <header class="relative overflow-hidden rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50 via-white to-indigo-50 px-6 py-7 shadow-sm dark:border-slate-700 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950/40 sm:px-8">
+
+    <div class="relative z-10">
+      <a href="{% if projet %}{% url 'recrutement:encadrant_projet_detail' projet.pk %}{% else %}{% url 'recrutement:encadrant_projets' %}{% endif %}"
+         class="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-blue-700 transition hover:text-blue-900 dark:text-blue-400 dark:hover:text-blue-300">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+        </svg>
+        Retour
+      </a>
+
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
+        <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand text-white shadow-lg">
+          <svg class="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 4v16m8-8H4"/>
+          </svg>
+        </div>
+
+        <div>
+          <p class="text-sm font-bold text-blue-700 dark:text-blue-400">
+            ESPACE ENC﻿ADRANT
+          </p>
+          <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
+            {% if projet %}Modifier le projet{% else %}Proposer un nouveau projet{% endif %}
+          </h1>
+          <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-400">
+            {% if projet %}
+              Mettez à jour les informations de votre projet afin de présenter clairement son contenu aux candidats.
+            {% else %}
+              Présentez votre idée, définissez les objectifs et les compétences recherchées pour accueillir de futurs stagiaires.
+            {% endif %}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full border-[24px] border-blue-100/60 dark:border-blue-500/5"></div>
   </header>
 
   <!-- Information -->
-  {% if projet and projet.statut == "VALIDE" %}
-  <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-300">
-    La modification de ce projet le renverra au RH/Admin pour une nouvelle validation.
+  <div class="flex gap-3 rounded-xl border border-blue-200 bg-blue-50/80 p-4 dark:border-blue-900/70 dark:bg-blue-950/30">
+    <svg class="mt-0.5 h-5 w-5 shrink-0 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M12 3a9 9 0 100 18 9 9 0 000-18z"/>
+    </svg>
+    <div class="text-sm leading-6 text-blue-900 dark:text-blue-200">
+      {% if projet %}
+        <p class="font-semibold">Modification du projet</p>
+        <p class="mt-1 text-blue-800 dark:text-blue-300">
+          Les changements seront enregistrés directement. Le projet restera disponible aux candidatures.
+        </p>
+      {% else %}
+        <p class="font-semibold">Publication du projet</p>
+        <p class="mt-1 text-blue-800 dark:text-blue-300">
+          Après son enregistrement, votre projet sera automatiquement validé et disponible aux candidatures.
+        </p>
+      {% endif %}
+    </div>
   </div>
-  {% elif not projet %}
-  <div class="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-800 dark:border-blue-900 dark:bg-blue-950/30 dark:text-blue-300">
-    Votre projet sera enregistré avec le statut « Proposé » et devra être validé par le RH/Admin avant d'être visible aux candidats.
-  </div>
-  {% endif %}
 
   <!-- Formulaire -->
-  <section class="rounded-2xl border border-line bg-white p-6 shadow-sm dark:bg-slate-900 sm:p-8">
+  <form method="post" class="space-y-6">
+    {% csrf_token %}
 
-    <form method="post" class="space-y-6">
-      {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300">
+        {{ form.non_field_errors }}
+      </div>
+    {% endif %}
 
-      {% if form.non_field_errors %}
-        <div class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300">
-          {{ form.non_field_errors }}
+    <!-- Informations générales -->
+    <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
+
+      <div class="flex items-center gap-3 border-b border-slate-100 px-6 py-5 dark:border-slate-800">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z"/>
+          </svg>
         </div>
-      {% endif %}
-
-      <div>
-        <label for="{{ form.session.id_for_label }}" class="text-sm font-semibold text-ink">
-          Session de stage
-        </label>
-        {{ form.session }}
-        {% for erreur in form.session.errors %}
-          <p class="mt-1 text-sm text-red-600">{{ erreur }}</p>
-        {% endfor %}
+        <div>
+          <h2 class="font-bold text-slate-900 dark:text-white">Informations générales</h2>
+          <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Identifiez votre projet et sa session de stage.</p>
+        </div>
       </div>
 
-      <div>
-        <label for="{{ form.titre.id_for_label }}" class="text-sm font-semibold text-ink">
-          Titre du projet
-        </label>
-        {{ form.titre }}
-        {% for erreur in form.titre.errors %}
-          <p class="mt-1 text-sm text-red-600">{{ erreur }}</p>
-        {% endfor %}
+      <div class="grid gap-6 p-6 sm:grid-cols-2">
+
+        <div>
+          <label for="{{ form.session.id_for_label }}" class="text-sm font-semibold text-slate-800 dark:text-slate-200">
+            Session de stage <span class="text-red-500">*</span>
+          </label>
+          {{ form.session }}
+          {% for erreur in form.session.errors %}
+            <p class="mt-1.5 text-xs font-medium text-red-600">{{ erreur }}</p>
+          {% endfor %}
+        </div>
+
+        <div>
+          <label for="{{ form.titre.id_for_label }}" class="text-sm font-semibold text-slate-800 dark:text-slate-200">
+            Titre du projet <span class="text-red-500">*</span>
+          </label>
+          {{ form.titre }}
+          {% for erreur in form.titre.errors %}
+            <p class="mt-1.5 text-xs font-medium text-red-600">{{ erreur }}</p>
+          {% endfor %}
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Présentation du projet -->
+    <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
+
+      <div class="flex items-center gap-3 border-b border-slate-100 px-6 py-5 dark:border-slate-800">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/50 dark:text-indigo-400">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>
+          </svg>
+        </div>
+        <div>
+          <h2 class="font-bold text-slate-900 dark:text-white">Présentation du projet</h2>
+          <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Décrivez le travail et les compétences attendues.</p>
+        </div>
       </div>
 
-      <div>
-        <label for="{{ form.description.id_for_label }}" class="text-sm font-semibold text-ink">
-          Description du projet
-        </label>
-        {{ form.description }}
-        {% for erreur in form.description.errors %}
-          <p class="mt-1 text-sm text-red-600">{{ erreur }}</p>
-        {% endfor %}
+      <div class="space-y-6 p-6">
+
+        <div>
+          <label for="{{ form.description.id_for_label }}" class="text-sm font-semibold text-slate-800 dark:text-slate-200">
+            Description du projet <span class="text-red-500">*</span>
+          </label>
+          {{ form.description }}
+          {% for erreur in form.description.errors %}
+            <p class="mt-1.5 text-xs font-medium text-red-600">{{ erreur }}</p>
+          {% endfor %}
+        </div>
+
+        <div>
+          <label for="{{ form.objectifs.id_for_label }}" class="text-sm font-semibold text-slate-800 dark:text-slate-200">
+            Objectifs du projet
+          </label>
+          {{ form.objectifs }}
+          {% for erreur in form.objectifs.errors %}
+            <p class="mt-1.5 text-xs font-medium text-red-600">{{ erreur }}</p>
+          {% endfor %}
+        </div>
+
+        <div>
+          <label for="{{ form.competences_requises.id_for_label }}" class="text-sm font-semibold text-slate-800 dark:text-slate-200">
+            Compétences requises
+          </label>
+          {{ form.competences_requises }}
+          {% for erreur in form.competences_requises.errors %}
+            <p class="mt-1.5 text-xs font-medium text-red-600">{{ erreur }}</p>
+          {% endfor %}
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Capacité d'accueil -->
+    <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
+
+      <div class="flex items-center gap-3 border-b border-slate-100 px-6 py-5 dark:border-slate-800">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2m6-10a4 4 0 100-8 4 4 0 000 8zm10 10v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
+          </svg>
+        </div>
+        <div>
+          <h2 class="font-bold text-slate-900 dark:text-white">Capacité d'accueil</h2>
+          <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Définissez le nombre de stagiaires à accueillir.</p>
+        </div>
       </div>
 
-      <div>
-        <label for="{{ form.objectifs.id_for_label }}" class="text-sm font-semibold text-ink">
-          Objectifs du projet
-        </label>
-        {{ form.objectifs }}
-        {% for erreur in form.objectifs.errors %}
-          <p class="mt-1 text-sm text-red-600">{{ erreur }}</p>
-        {% endfor %}
-      </div>
-
-      <div>
-        <label for="{{ form.competences_requises.id_for_label }}" class="text-sm font-semibold text-ink">
-          Compétences requises
-        </label>
-        {{ form.competences_requises }}
-        {% for erreur in form.competences_requises.errors %}
-          <p class="mt-1 text-sm text-red-600">{{ erreur }}</p>
-        {% endfor %}
-      </div>
-
-      <div class="max-w-sm">
-        <label for="{{ form.capacite_accueil.id_for_label }}" class="text-sm font-semibold text-ink">
-          Nombre de stagiaires à accueillir
+      <div class="mx-auto max-w-xs space-y-3 p-6 text-center">
+        <label for="{{ form.capacite_accueil.id_for_label }}" class="text-sm font-semibold text-slate-800 dark:text-slate-200">
+          Nombre de stagiaires à accueillir <span class="text-red-500">*</span>
         </label>
         {{ form.capacite_accueil }}
         {% for erreur in form.capacite_accueil.errors %}
-          <p class="mt-1 text-sm text-red-600">{{ erreur }}</p>
+          <p class="mt-1.5 text-xs font-medium text-red-600">{{ erreur }}</p>
         {% endfor %}
-        <p class="mt-1 text-xs text-muted">
+        <p class="flex items-center justify-center gap-2 text-xs leading-5 text-slate-500 dark:text-slate-400">
+          <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
           Cette capacité sera déduite de votre capacité totale d'accueil.
         </p>
       </div>
+    </section>
 
-      <div class="flex flex-col-reverse gap-3 border-t border-line pt-5 sm:flex-row sm:justify-end">
-        <a href="{% if projet %}{% url 'recrutement:encadrant_projet_detail' projet.pk %}{% else %}{% url 'recrutement:encadrant_projets' %}{% endif %}"
-           class="inline-flex items-center justify-center rounded-lg border border-line px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-paper dark:hover:bg-slate-800">
-          Annuler
-        </a>
+    <!-- Actions -->
+    <div class="flex flex-col-reverse gap-3 border-t border-slate-200 pt-6 dark:border-slate-700 sm:flex-row sm:justify-end">
 
-        <button type="submit"
-                class="inline-flex items-center justify-center rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-dark">
-          {% if projet %}Enregistrer les modifications{% else %}Soumettre le projet{% endif %}
-        </button>
-      </div>
+      <a href="{% if projet %}{% url 'recrutement:encadrant_projet_detail' projet.pk %}{% else %}{% url 'recrutement:encadrant_projets' %}{% endif %}"
+         class="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
+        Annuler
+      </a>
 
-    </form>
-  </section>
+      <button type="submit"
+              class="inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-dark focus:outline-none focus:ring-4 focus:ring-blue-500/20">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+        </svg>
+        {% if projet %}Enregistrer les modifications{% else %}Créer le projet{% endif %}
+      </button>
 
+    </div>
+
+  </form>
 </div>
 
 {% endblock %}
